@@ -1,4 +1,4 @@
-const CACHE_NAME = 'chatspace-shell-v2';
+const CACHE_NAME = 'chatspace-shell-v3';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', event => {
