@@ -259,7 +259,12 @@
     const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_6ubzP3AKA5o40p6A-ykc-A_0OoYggMq';
     const { createClient } = supabase;
     const db = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+      auth: {
+        storage: window.localStorage,
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: false
+      }
     });
     const $ = id => document.getElementById(id);
     const state = {
@@ -282,7 +287,7 @@
 
     $('authForm').addEventListener('submit',async e=>{
       e.preventDefault();const identity=$('email').value.trim().toLowerCase(),password=$('password').value,button=$('authSubmit');button.disabled=true;setAuthStatus('Signing in…');
-      try{const email=identity.includes('@')?identity:identity+'@users.chatspace.invalid';const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;if(!data.user?.email_confirmed_at)throw new Error('This account is not active. Ask the ChatSpace owner for help.');await handleSession(data.session);}
+      try{const email=identity.includes('@')?identity:identity+'@users.chatspace.invalid';const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;if(!data.user?.email_confirmed_at)throw new Error('This account is not active. Ask the ChatSpace owner for help.');}
       catch(err){const message=String(err.message||'');setAuthStatus(message.toLowerCase().includes('banned')?'Your account is waiting for owner approval.':(message||'Something went wrong. Please try again.'),'error');}finally{button.disabled=false;}
     });
     $('requestAccessBtn').addEventListener('click',openRequestAccessModal);
@@ -628,8 +633,16 @@
       .on('postgres_changes',{event:'INSERT',schema:'public',table:'group_messages'},async payload=>{const m=payload.new;if(!m||m.sender_id===state.user.id||(state.active?.kind==='group'&&state.active.id===m.group_id))return;const {data:membership}=await db.from('group_members').select('group_id').eq('user_id',state.user.id).eq('group_id',m.group_id).maybeSingle();if(!membership)return;const {data:group}=await db.from('chat_groups').select('name').eq('id',m.group_id).maybeSingle();notifyChat(group?.name||'New group message',String(m.body||'Sent an attachment').slice(0,120));}).subscribe();}
     async function notifyChat(title,body){if(Notification.permission!=='granted'||!document.hidden)return;try{const reg=await navigator.serviceWorker?.ready;if(reg)await reg.showNotification(title,{body,icon:'./icon.svg',badge:'./icon.svg',tag:'chatspace-'+title});else new Notification(title,{body});}catch{}}
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) { navigator.serviceWorker.register('./sw.js').catch(() => {}); }
-    db.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>handleSession(session),0);});
-    const {data:{session}}=await db.auth.getSession();if(session)await handleSession(session);
+    // Restore the saved browser session once on startup. Supabase stores it in localStorage.
+    // Listen only for later sign-in/sign-out events so INITIAL_SESSION cannot race getSession()
+    // and accidentally send an already-signed-in user back to the login screen.
+    const {data:{session}}=await db.auth.getSession();
+    await handleSession(session);
+    db.auth.onAuthStateChange((event,nextSession)=>{
+      if(event==='SIGNED_IN'||event==='SIGNED_OUT'){
+        setTimeout(()=>handleSession(nextSession),0);
+      }
+    });
   </script>
 </body>
 </html>
