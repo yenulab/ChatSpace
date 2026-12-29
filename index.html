@@ -156,7 +156,21 @@
       .create-account-modal{max-height:calc(100dvh - 24px);overflow:auto}
     }
 
-  </style>
+  
+    .account-manager-modal{width:min(680px,100%)}
+    .account-manager-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0}
+    .account-manager-count{font:800 25px Manrope,sans-serif;color:var(--green)}
+    .account-manager-list{display:grid;gap:8px;max-height:48vh;overflow:auto;padding:2px}
+    .account-manager-row{display:flex;align-items:center;gap:11px;padding:11px;border:1px solid var(--line);border-radius:14px;background:var(--side)}
+    .account-manager-row .avatar{width:42px;height:42px;border-radius:14px}
+    .account-manager-meta{min-width:0;flex:1}
+    .account-manager-meta strong{display:block;font-size:12px;overflow-wrap:anywhere}
+    .account-manager-meta small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+    .account-manager-role{font-size:9px;font-weight:800;color:var(--green);background:var(--mint);border-radius:99px;padding:5px 8px;white-space:nowrap}
+    .account-manager-row .btn{padding:8px 10px}
+    .account-manager-empty{text-align:center;padding:28px 12px;color:var(--muted);font-size:12px}
+    @media(max-width:540px){.account-manager-row{gap:8px;padding:9px}.account-manager-row .avatar{width:36px;height:36px}.account-manager-role{display:none}.account-manager-row .btn{padding:7px 8px;font-size:10px}}
+</style>
 </head>
 <body>
   <section id="authScreen">
@@ -194,7 +208,7 @@
         <div class="topbar-left"><div class="brand"><span class="brand-mark">✦</span><span>ChatSpace</span></div><span class="workspace-tag">YOUR PRIVATE CIRCLE</span></div>
         <div class="topbar-right">
           <button class="btn" id="newChatBtn" type="button">＋ New chat</button>
-          <button class="btn" id="newGroupBtn" type="button">＋ Group</button><button class="btn hidden" id="adminCreateBtn" type="button">＋ Create account</button>
+          <button class="btn" id="newGroupBtn" type="button">＋ Group</button><button class="btn hidden" id="adminCreateBtn" type="button">＋ Create account</button><button class="btn hidden" id="adminManageBtn" type="button">♙ Manage users</button>
           <button class="icon-btn" id="themeBtn" title="Switch theme" type="button">☾</button>
           <button class="icon-btn" id="profileBtn" title="Profile settings" type="button"><span id="topAvatarText">Y</span></button>
         </div>
@@ -316,6 +330,73 @@
     }
     $('adminCreateBtn').addEventListener('click',openCreateAccountModal);
 
+    async function openManageAccountsModal(){
+      if(state.profile?.role!=='owner'){showToast('Only the owner can manage accounts.',true);return;}
+      $('modalRoot').innerHTML=`<div class="modal-backdrop" id="manageAccountsBackdrop"><div class="modal account-manager-modal">
+        <div class="modal-head"><div><span class="eyebrow">OWNER WORKSPACE</span><h2 style="margin-top:4px">Manage accounts</h2></div><button class="icon-btn" id="closeManageAccounts" aria-label="Close">×</button></div>
+        <p class="modal-copy">View every ChatSpace account. Owner accounts are protected. Deleting a member permanently removes their login.</p>
+        <div class="field"><label for="accountSearch">SEARCH ACCOUNTS</label><input id="accountSearch" placeholder="Search by name or username…"></div>
+        <div class="account-manager-summary"><div><div class="eyebrow">REGISTERED ACCOUNTS</div><div class="account-manager-count" id="accountManagerCount">—</div></div><span class="small muted" id="accountManagerStatus">Loading accounts…</span></div>
+        <div class="account-manager-list" id="accountManagerList"><div class="account-manager-empty">Loading accounts…</div></div>
+      </div></div>`;
+      const close=()=>closeModal();
+      $('closeManageAccounts').addEventListener('click',close);
+      $('manageAccountsBackdrop').addEventListener('click',e=>{if(e.target.id==='manageAccountsBackdrop')close();});
+      let users=[];
+      const render=()=>{
+        const q=$('accountSearch').value.trim().toLowerCase();
+        const filtered=users.filter(u=>(u.display_name+' '+(u.username||'')+' '+u.role).toLowerCase().includes(q));
+        $('accountManagerCount').textContent=String(users.length);
+        $('accountManagerStatus').textContent=filtered.length+' shown';
+        $('accountManagerList').innerHTML=filtered.length?filtered.map(u=>{
+          const isSelf=u.id===state.user.id,isOwner=u.role==='owner';
+          const created=u.created_at?new Date(u.created_at).toLocaleDateString([], {day:'numeric',month:'short',year:'numeric'}):'Unknown date';
+          return `<div class="account-manager-row">${avatarMarkup({display_name:u.display_name})}<div class="account-manager-meta"><strong>${escapeHTML(u.display_name)}</strong><small>@${escapeHTML(u.username||'no-username')} · Joined ${escapeHTML(created)}</small></div><span class="account-manager-role">${escapeHTML(u.role)}</span>${isSelf?'<span class="tiny muted">You</span>':isOwner?'<span class="tiny muted">Protected</span>':`<button class="btn danger" type="button" data-delete-account="${escapeHTML(u.id)}">Delete</button>`}</div>`;
+        }).join(''):'<div class="account-manager-empty">No accounts match that search.</div>';
+        $('accountManagerList').querySelectorAll('[data-delete-account]').forEach(button=>button.addEventListener('click',()=>{
+          const target=users.find(u=>u.id===button.dataset.deleteAccount);
+          if(target)showDeleteAccountConfirmation(target);
+        }));
+      };
+      $('accountSearch').addEventListener('input',render);
+      try{
+        const {data,error}=await db.functions.invoke('admin-manage-accounts',{body:{action:'list'}});
+        if(error)throw error;if(data?.error)throw new Error(data.error);
+        users=Array.isArray(data?.users)?data.users:[];
+        $('accountManagerStatus').textContent='Accounts loaded';
+        render();
+      }catch(err){
+        $('accountManagerStatus').textContent='Could not load';
+        $('accountManagerList').innerHTML='<div class="account-manager-empty">Could not load accounts: '+escapeHTML(err.message||'Please try again.')+'</div>';
+      }
+    }
+    function showDeleteAccountConfirmation(user){
+      $('modalRoot').innerHTML=`<div class="modal-backdrop" id="confirmDeleteAccountBackdrop"><div class="modal" style="width:min(440px,100%)">
+        <div class="modal-head"><h2>Delete this account?</h2><button class="icon-btn" id="cancelDeleteAccountTop" aria-label="Close">×</button></div>
+        <p class="modal-copy">You are about to permanently delete <strong>${escapeHTML(user.display_name)}</strong> (@${escapeHTML(user.username||'unknown')}). They will no longer be able to sign in. This cannot be undone.</p>
+        <div class="account-security-note" style="margin-top:15px"><span>!</span><div><strong>Permanent action</strong><p>Make sure you selected the correct person.</p></div></div>
+        <div class="modal-actions"><button class="btn" id="cancelDeleteAccount">Cancel</button><button class="btn danger" id="confirmDeleteAccount">Delete account</button></div>
+      </div></div>`;
+      const cancel=()=>openManageAccountsModal();
+      $('cancelDeleteAccountTop').addEventListener('click',cancel);
+      $('cancelDeleteAccount').addEventListener('click',cancel);
+      $('confirmDeleteAccountBackdrop').addEventListener('click',e=>{if(e.target.id==='confirmDeleteAccountBackdrop')cancel();});
+      $('confirmDeleteAccount').addEventListener('click',async()=>{
+        const button=$('confirmDeleteAccount');button.disabled=true;button.textContent='Deleting…';
+        try{
+          const {data,error}=await db.functions.invoke('admin-manage-accounts',{body:{action:'delete',user_id:user.id}});
+          if(error)throw error;if(data?.error)throw new Error(data.error);
+          showToast('Account deleted.');
+          await openManageAccountsModal();
+        }catch(err){
+          showToast(err.message||'Could not delete the account.',true);
+          button.disabled=false;button.textContent='Try again';
+        }
+      });
+    }
+    $('adminManageBtn').addEventListener('click',openManageAccountsModal);
+
+
     async function handleSession(session){
       if(!session?.user){state.user=null;state.profile=null;$('authScreen').classList.remove('hidden');$('appScreen').classList.add('hidden');return;}
       if(!session.user.email_confirmed_at){await db.auth.signOut();$('authScreen').classList.remove('hidden');$('appScreen').classList.add('hidden');setAuthStatus('Please verify your email before using ChatSpace.','error');return;}
@@ -325,7 +406,7 @@
     async function loadWorkspace(){
       if(!state.user)return;
       const {data:profile,error}=await db.from('profiles').select('id,username,display_name,avatar_url,role,created_at').eq('id',state.user.id).maybeSingle();
-      if(error){showToast('Profile error: '+error.message,true);return;}if(!profile){showToast('Your profile is still being prepared. Refresh in a moment.',true);return;}state.profile=profile;$('adminCreateBtn').classList.toggle('hidden',profile.role!=='owner');updateMyIdentity();
+      if(error){showToast('Profile error: '+error.message,true);return;}if(!profile){showToast('Your profile is still being prepared. Refresh in a moment.',true);return;}state.profile=profile;$('adminCreateBtn').classList.toggle('hidden',profile.role!=='owner');$('adminManageBtn').classList.toggle('hidden',profile.role!=='owner');updateMyIdentity();
       const {data:memberships,error:membershipError}=await db.from('group_members').select('group_id,role').eq('user_id',state.user.id);if(membershipError){showToast('Could not load groups: '+membershipError.message,true);return;}
       const groupIds=(memberships||[]).map(x=>x.group_id),roleMap=new Map((memberships||[]).map(x=>[x.group_id,x.role]));
       const {data:groups,error:groupsError}=groupIds.length?await db.from('chat_groups').select('id,name,description,created_by,created_at').in('id',groupIds).order('created_at',{ascending:false}):{data:[],error:null};
