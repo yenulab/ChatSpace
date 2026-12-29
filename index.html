@@ -27,6 +27,76 @@
     @media(max-width:1150px){.app-body{grid-template-columns:310px minmax(0,1fr)}.right-panel{display:none}.auth-wrap{max-width:900px}.auth-hero{padding:40px}.auth-card{padding:38px 34px}}
     @media(max-width:760px){#appScreen{padding:0}.app-frame{height:100dvh;min-height:0;border:0;border-radius:0}.topbar{height:59px;padding:0 12px}.topbar .brand{font-size:17px}.topbar .brand-mark{width:34px;height:34px;border-radius:11px}.workspace-tag{display:none}.topbar-right .btn{padding:8px 9px;font-size:10px}.app-body{grid-template-columns:1fr;position:relative}.sidebar{border:0}.chat-main{display:none}.app-frame.chat-open .sidebar{display:none}.app-frame.chat-open .chat-main{display:flex}.chat-header{height:64px;padding:0 12px}.messages{padding:15px 10px}.message-row{max-width:92%}.composer-wrap{padding:8px 9px calc(8px + env(safe-area-inset-bottom))}.composer{gap:3px;padding:5px}.tool-btn{width:32px}.send-btn{width:39px;height:39px}.sidebar-head{padding:13px}.conversation-list{padding:0 7px}.auth-wrap{grid-template-columns:1fr;border-radius:22px}.auth-hero{min-height:auto;padding:24px}.hero-copy{margin-top:36px}.hero-copy h1{font-size:39px}.hero-copy p{font-size:13px}.hero-badges{margin-top:17px}.auth-card{padding:27px 22px}.auth-wrap .auth-hero:before,.auth-wrap .auth-hero:after{display:none}.mobile-back{display:grid!important}.conversation-item{padding:11px}.chat-actions .icon-btn{width:34px;height:34px}}
     @media(min-width:761px){.mobile-back{display:none!important}}
+  
+    /* ChatSpace Hybrid refresh: WhatsApp simplicity + Discord-inspired workspace */
+    :root{
+      --page:#edf2f7;--shell:#ffffff;--side:#f8fafc;--line:#e5eaf1;--text:#182433;--muted:#718096;
+      --subtle:#f1f5f9;--green:#168f83;--green2:#08796f;--mint:#e1f5f1;--out:#d9f5e9;--in:#ffffff;
+      --shadow:0 28px 90px rgba(20,35,55,.14);--radius:24px
+    }
+    [data-theme="dark"]{
+      --page:#0b1220;--shell:#111b2b;--side:#101a29;--line:#26354a;--text:#eaf1fb;--muted:#9aaac0;
+      --subtle:#18263a;--green:#45d6b3;--green2:#28b99a;--mint:#153b3a;--out:#16483f;--in:#1a293c;
+      --shadow:0 28px 90px rgba(0,0,0,.42)
+    }
+    html,body{background:var(--page)}
+    #appScreen{padding:clamp(8px,1.5vw,22px)}
+    .app-frame{width:min(1680px,100%);height:calc(100vh - clamp(16px,3vw,44px));min-height:620px;border-radius:25px;border:1px solid var(--line);box-shadow:var(--shadow)}
+    .topbar{height:74px;padding:0 24px;background:color-mix(in srgb,var(--shell) 92%,var(--green) 8%)}
+    .brand{font-size:22px;letter-spacing:-.055em}.brand-mark{border-radius:13px;background:linear-gradient(145deg,#35d6b0,#138a91);box-shadow:0 8px 22px rgba(25,180,151,.22)}
+    .workspace-tag{letter-spacing:.11em}
+    .topbar-right{gap:9px}.topbar-right .btn{padding:10px 15px;border-radius:13px}
+    .btn{border-radius:13px}.btn.primary{background:linear-gradient(125deg,#20b99a,#168b91);box-shadow:0 8px 20px rgba(22,153,137,.2)}
+    .icon-btn{border-radius:13px}
+    .app-body{grid-template-columns:320px minmax(0,1fr) 270px}
+    .sidebar{background:var(--side)}
+    .sidebar-head{padding:21px 17px 14px}
+    .sidebar-user{padding:3px 2px 13px;margin-bottom:10px}
+    .sidebar-user .avatar{width:42px;height:42px;border-radius:15px}
+    .search-input{height:43px;border-radius:13px}
+    .filter-tabs{padding:4px;background:var(--subtle);border-radius:12px;gap:3px}
+    .filter-tabs button{flex:1;padding:8px 9px;border-radius:9px}
+    .filter-tabs button.active{background:var(--shell);box-shadow:0 2px 7px rgba(0,0,0,.08)}
+    .conversation-list{padding:5px 10px 15px}
+    .list-label{padding:15px 11px 8px;letter-spacing:.15em}
+    .conversation-item{padding:11px;border-radius:14px;margin:3px 0}
+    .conversation-item.active{background:var(--mint);border-color:color-mix(in srgb,var(--green) 22%,var(--line))}
+    .conversation-item .avatar{width:45px;height:45px;border-radius:15px}
+    .conv-top strong{font-size:12px}.conv-bottom span{font-size:10px}
+    .sidebar-footer{padding:14px 16px}
+    .chat-main{background:var(--shell)}
+    .chat-header{height:76px;padding:0 25px}
+    .chat-person .avatar{width:44px;height:44px;border-radius:15px}
+    .chat-person-meta h2{font-size:15px}
+    .messages{padding:25px clamp(18px,4vw,54px);background-color:var(--page);background-image:radial-gradient(color-mix(in srgb,var(--green) 11%,transparent) .8px,transparent .8px);background-size:22px 22px}
+    .bubble{font-size:13px;padding:11px 14px;border-radius:6px 16px 16px 16px;line-height:1.65}
+    .mine .bubble{border-radius:16px 6px 16px 16px}
+    .composer-wrap{padding:14px 22px 18px}
+    .composer{padding:8px;border-radius:18px}
+    .composer textarea{font-size:13px}
+    .send-btn{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#29c5a3,#138b8c)}
+    .right-panel{padding:22px 16px;background:var(--side)}
+    .details-card{border-radius:18px;padding:17px}
+    .welcome-wrap{background:radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--green) 10%,var(--page)),var(--page) 62%)}
+    .welcome-card{border-radius:25px;padding:34px;box-shadow:0 18px 55px rgba(10,30,50,.09)}
+    .welcome-card .empty-symbol{background:linear-gradient(145deg,#d7f8eb,#c9e9f5);color:#118b82}
+    .modal{border-radius:24px;padding:25px}
+    .field input,.field textarea{border-radius:13px}
+    .toast{border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(12px)}
+    [data-theme="dark"] .conversation-item.active{border-color:#285c58}
+    [data-theme="dark"] .bubble{border-color:#2b3b50}
+    [data-theme="dark"] .mine .bubble{border-color:#246455}
+    [data-theme="dark"] .welcome-card{box-shadow:0 18px 55px rgba(0,0,0,.22)}
+    [data-theme="dark"] .welcome-card .empty-symbol{background:linear-gradient(145deg,#174c47,#1c4056);color:#63e1c1}
+    @media(max-width:1150px){.app-body{grid-template-columns:300px minmax(0,1fr)}}
+    @media(max-width:760px){
+      #appScreen{padding:0}.app-frame{height:100dvh;min-height:0;border-radius:0}
+      .topbar{height:62px;padding:0 12px}.topbar-right{gap:5px}.topbar-right .btn{padding:8px 10px}
+      .app-body{grid-template-columns:1fr}.chat-header{height:66px;padding:0 12px}
+      .messages{padding:16px 11px}.composer-wrap{padding:9px 10px calc(9px + env(safe-area-inset-bottom))}
+      .sidebar-head{padding:14px}.welcome-card{padding:25px}
+    }
+
   </style>
 </head>
 <body>
@@ -285,7 +355,7 @@
     $('profileBtn').addEventListener('click',openProfileModal);
     function openProfileModal(){$('modalRoot').innerHTML=`<div class="modal-backdrop" id="profileBackdrop"><div class="modal"><div class="modal-head"><h2>Your profile</h2><button class="icon-btn" id="closeProfile">×</button></div><p class="modal-copy">Make your ChatSpace profile recognisable to your group.</p><div class="field"><label for="editDisplayName">DISPLAY NAME</label><input id="editDisplayName" maxlength="40" value="${escapeHTML(state.profile.display_name)}"></div><div class="field"><label for="editUsername">USERNAME</label><input id="editUsername" maxlength="24" pattern="[a-zA-Z0-9_]{3,24}" value="${escapeHTML(state.profile.username)}"></div><div class="field"><label for="editAvatarUrl">PROFILE IMAGE URL (OPTIONAL)</label><input id="editAvatarUrl" type="url" value="${escapeHTML(state.profile.avatar_url||'')}" placeholder="https://..."></div><div class="modal-copy">Username: @${escapeHTML(state.profile.username)} · Role: ${escapeHTML(state.profile.role)}</div><div class="modal-actions"><button class="btn" id="cancelProfile">Cancel</button><button class="btn primary" id="saveProfile">Save profile</button></div></div></div>`;$('closeProfile').addEventListener('click',closeModal);$('cancelProfile').addEventListener('click',closeModal);$('saveProfile').addEventListener('click',async()=>{const display_name=$('editDisplayName').value.trim(),username=$('editUsername').value.trim().toLowerCase(),avatar_url=$('editAvatarUrl').value.trim()||null;if(display_name.length<2||display_name.length>40){showToast('Display name must be 2–40 characters.',true);return;}if(!/^[a-z0-9_]{3,24}$/.test(username)){showToast('Username must be 3–24 letters, numbers or underscores.',true);return;}const {error}=await db.from('profiles').update({display_name,username,avatar_url}).eq('id',state.user.id);if(error){showToast(error.message,true);return;}state.profile={...state.profile,display_name,username,avatar_url};updateMyIdentity();closeModal();renderSidebar();showToast('Profile updated.');});}
 
-    $('refreshBtn').addEventListener('click',async()=>{await loadWorkspace();showToast('ChatSpace refreshed.');});$('themeBtn').addEventListener('click',()=>{const dark=document.documentElement.dataset.theme!=='dark';document.documentElement.dataset.theme=dark?'dark':'light';localStorage.setItem('chatspace-theme',dark?'dark':'light');$('themeBtn').textContent=dark?'☀':'☾';});const savedTheme=localStorage.getItem('chatspace-theme')||'light';document.documentElement.dataset.theme=savedTheme;$('themeBtn').textContent=savedTheme==='dark'?'☀':'☾';
+    $('refreshBtn').addEventListener('click',async()=>{await loadWorkspace();showToast('ChatSpace refreshed.');});$('themeBtn').addEventListener('click',()=>{const dark=document.documentElement.dataset.theme!=='dark';document.documentElement.dataset.theme=dark?'dark':'light';localStorage.setItem('chatspace-theme',dark?'dark':'light');$('themeBtn').textContent=dark?'☀':'☾';});const savedTheme=localStorage.getItem('chatspace-theme')||'dark';document.documentElement.dataset.theme=savedTheme;$('themeBtn').textContent=savedTheme==='dark'?'☀':'☾';
     $('backBtn').addEventListener('click',()=>{$('appFrame').classList.remove('chat-open');});$('detailsBtn')?.addEventListener('click',loadDetails);$('signOutBtn').addEventListener('click',async()=>{if(state.channel){await db.removeChannel(state.channel);state.channel=null;}if(state.mediaRecorder?.state==='recording')state.mediaRecorder.stop();await db.auth.signOut();state.active=null;state.user=null;state.profile=null;state.groups=[];state.dms=[];$('appFrame').classList.remove('chat-open');$('appScreen').classList.add('hidden');$('authScreen').classList.remove('hidden');setAuthMode('login');showToast('Signed out.');});
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) { navigator.serviceWorker.register('./sw.js').catch(() => {}); }
