@@ -45,16 +45,16 @@
         <div class="eyebrow">WELCOME TO CHATSPACE</div>
         <h2 id="authHeading">Welcome back</h2>
         <div class="auth-sub" id="authSubtitle">Log in to open your private conversations.</div>
-        <div class="auth-tabs"><button id="tabLogin" class="active" type="button">Log in</button><button id="tabSignup" type="button">Create account</button></div>
+        <div class="auth-tabs"><span class="eyebrow">INVITE-ONLY MEMBERSHIP</span></div>
         <form id="authForm">
           <div class="field hidden" id="nameField"><label for="displayName">YOUR NAME</label><input id="displayName" maxlength="40" autocomplete="name" placeholder="What should friends call you?"></div>
-          <div class="field"><label for="email">EMAIL ADDRESS</label><input id="email" type="email" required autocomplete="email" placeholder="you@example.com"></div>
+          <div class="field"><label for="email">USERNAME</label><input id="email" type="text" required autocomplete="username" placeholder="your_username"></div>
           <div class="field"><label for="password">PASSWORD</label><input id="password" type="password" required minlength="8" autocomplete="current-password" placeholder="At least 8 characters"></div>
-          <div style="display:flex;justify-content:flex-end;margin:-3px 0 16px"><button id="forgotBtn" type="button" class="btn ghost" style="border:0;padding:5px;color:var(--green)">Forgot password?</button></div>
+          
           <button class="btn primary" id="authSubmit" style="width:100%;padding:14px" type="submit">Log in ↗</button>
         </form>
         <div class="status" id="authStatus" style="margin-top:12px"></div>
-        <div class="modal-copy" style="margin-top:19px">Accounts use email verification. Only people who join an invited group can discover each other and start private chats.</div>
+        <div class="modal-copy" style="margin-top:19px">ChatSpace accounts are created by the owner. Sign in with the username and password you were given.</div>
       </div>
     </div>
   </section>
@@ -65,7 +65,7 @@
         <div class="topbar-left"><div class="brand"><span class="brand-mark">✦</span><span>ChatSpace</span></div><span class="workspace-tag">YOUR PRIVATE CIRCLE</span></div>
         <div class="topbar-right">
           <button class="btn" id="newChatBtn" type="button">＋ New chat</button>
-          <button class="btn" id="newGroupBtn" type="button">＋ Group</button>
+          <button class="btn" id="newGroupBtn" type="button">＋ Group</button><button class="btn hidden" id="adminCreateBtn" type="button">＋ Create account</button>
           <button class="icon-btn" id="themeBtn" title="Switch theme" type="button">☾</button>
           <button class="icon-btn" id="profileBtn" title="Profile settings" type="button"><span id="topAvatarText">Y</span></button>
         </div>
@@ -132,20 +132,23 @@
     function avatarMarkup(person,size='') { const name=person?.display_name||person?.name||'Member'; return person?.avatar_url?`<div class="avatar ${size}"><img src="${escapeHTML(person.avatar_url)}" alt=""></div>`:`<div class="avatar ${size}">${escapeHTML(initials(name))}</div>`; }
     function showToast(message,error=false) { const el=$('toast');el.textContent=message;el.classList.toggle('error',error);el.classList.add('show');clearTimeout(state.toastTimer);state.toastTimer=setTimeout(()=>el.classList.remove('show'),3100); }
     function setAuthStatus(message,kind='') { $('authStatus').textContent=message;$('authStatus').className='status '+kind; }
-    function setAuthMode(mode) { authMode=mode;$('tabLogin').classList.toggle('active',mode==='login');$('tabSignup').classList.toggle('active',mode==='signup');$('nameField').classList.toggle('hidden',mode!=='signup');$('authHeading').textContent=mode==='login'?'Welcome back':'Create your account';$('authSubtitle').textContent=mode==='login'?'Log in to open your private conversations.':'Join your people on ChatSpace. Use an email you can verify.';$('authSubmit').textContent=mode==='login'?'Log in ↗':'Create account ↗';$('password').autocomplete=mode==='login'?'current-password':'new-password';$('forgotBtn').classList.toggle('hidden',mode!=='login');setAuthStatus(''); }
-    $('tabLogin').addEventListener('click',()=>setAuthMode('login'));$('tabSignup').addEventListener('click',()=>setAuthMode('signup'));
+    function setAuthMode(mode='login') { $('authHeading').textContent='Welcome back';$('authSubtitle').textContent='Log in with the username and password given to you.';$('authSubmit').textContent='Log in ↗';$('password').autocomplete='current-password';setAuthStatus(''); }
+
 
     $('authForm').addEventListener('submit',async e=>{
-      e.preventDefault();const email=$('email').value.trim(),password=$('password').value,button=$('authSubmit');button.disabled=true;setAuthStatus(authMode==='login'?'Signing in…':'Creating your account…');
-      try{
-        if(authMode==='signup'){
-          const displayName=$('displayName').value.trim();if(displayName.length<2)throw new Error('Please enter a name with at least two characters.');if(password.length<8)throw new Error('Use a password with at least eight characters.');
-          const {data,error}=await db.auth.signUp({email,password,options:{data:{display_name:displayName},emailRedirectTo:location.origin+location.pathname}});if(error)throw error;
-          if(data.session){setAuthStatus('Account created. Opening ChatSpace…','good');await handleSession(data.session);}else{setAuthStatus('Account created! Check your email and verify your address, then log in.','good');setAuthMode('login');}
-        }else{const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;if(!data.user?.email_confirmed_at)throw new Error('Please verify your email using the link in your inbox before signing in.');await handleSession(data.session);}
-      }catch(err){setAuthStatus(err.message||'Something went wrong. Please try again.','error');}finally{button.disabled=false;}
+      e.preventDefault();const identity=$('email').value.trim().toLowerCase(),password=$('password').value,button=$('authSubmit');button.disabled=true;setAuthStatus('Signing in…');
+      try{const email=identity.includes('@')?identity:identity+'@users.chatspace.invalid';const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;if(!data.user?.email_confirmed_at)throw new Error('This account is not active. Ask the ChatSpace owner for help.');await handleSession(data.session);}
+      catch(err){setAuthStatus(err.message||'Something went wrong. Please try again.','error');}finally{button.disabled=false;}
     });
-    $('forgotBtn').addEventListener('click',async()=>{const email=$('email').value.trim();if(!email){setAuthStatus('Enter your email address first.','error');return;}const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});setAuthStatus(error?error.message:'Password reset email sent. Check your inbox.',error?'error':'good');});
+    $('adminCreateBtn').addEventListener('click',async()=>{
+      if(state.profile?.role!=='owner'){showToast('Only the owner can create accounts.',true);return;}
+      const display_name=prompt('Friend display name:');if(display_name===null)return;
+      const username=prompt('Username (3–20 letters, numbers or underscores):');if(username===null)return;
+      const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%';let password='';const bytes=new Uint8Array(18);crypto.getRandomValues(bytes);for(const b of bytes)password+=alphabet[b%alphabet.length];
+      const button=$('adminCreateBtn');button.disabled=true;
+      try{const {data,error}=await db.functions.invoke('admin-create-account',{body:{display_name,username,password}});if(error)throw error;if(data?.error)throw new Error(data.error);alert('CHATSPACE ACCOUNT CREATED\\n\\nName: '+display_name+'\\nUsername: '+data.username+'\\nTemporary password: '+password+'\\n\\nSend these details privately.');}
+      catch(err){showToast(err.message||'Could not create account.',true);}finally{button.disabled=false;}
+    });
 
     async function handleSession(session){
       if(!session?.user){state.user=null;state.profile=null;$('authScreen').classList.remove('hidden');$('appScreen').classList.add('hidden');return;}
@@ -156,7 +159,7 @@
     async function loadWorkspace(){
       if(!state.user)return;
       const {data:profile,error}=await db.from('profiles').select('id,username,display_name,avatar_url,role,created_at').eq('id',state.user.id).maybeSingle();
-      if(error){showToast('Profile error: '+error.message,true);return;}if(!profile){showToast('Your profile is still being prepared. Refresh in a moment.',true);return;}state.profile=profile;updateMyIdentity();
+      if(error){showToast('Profile error: '+error.message,true);return;}if(!profile){showToast('Your profile is still being prepared. Refresh in a moment.',true);return;}state.profile=profile;$('adminCreateBtn').classList.toggle('hidden',profile.role!=='owner');updateMyIdentity();
       const {data:memberships,error:membershipError}=await db.from('group_members').select('group_id,role').eq('user_id',state.user.id);if(membershipError){showToast('Could not load groups: '+membershipError.message,true);return;}
       const groupIds=(memberships||[]).map(x=>x.group_id),roleMap=new Map((memberships||[]).map(x=>[x.group_id,x.role]));
       const {data:groups,error:groupsError}=groupIds.length?await db.from('chat_groups').select('id,name,description,created_by,created_at').in('id',groupIds).order('created_at',{ascending:false}):{data:[],error:null};
