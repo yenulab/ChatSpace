@@ -97,6 +97,65 @@
       .sidebar-head{padding:14px}.welcome-card{padding:25px}
     }
 
+  
+    /* Refined workspace and account creation experience */
+    .app-frame{overflow:hidden;background:var(--shell)}
+    .topbar{position:relative;z-index:2;border-bottom:1px solid var(--line)}
+    .topbar-left{min-width:0}.topbar-right{flex-wrap:nowrap}
+    .app-body{grid-template-columns:clamp(270px,23vw,340px) minmax(360px,1fr) clamp(225px,19vw,270px)}
+    .sidebar{position:relative}.sidebar-head{padding:22px 18px 15px}
+    .conversation-list{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+    .chat-main{min-width:0}.chat-header{border-bottom:1px solid var(--line)}
+    .right-panel{border-left:1px solid var(--line)}
+    .messages{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+    .composer-wrap{border-top:1px solid var(--line);background:var(--shell)}
+    .create-account-modal{width:min(500px,100%);padding:0;overflow:hidden;border-radius:25px}
+    .create-account-banner{position:relative;display:flex;align-items:center;gap:15px;padding:25px 25px 22px;background:linear-gradient(125deg,#0b806f,#126b78);color:#fff}
+    .create-account-icon{width:52px;height:52px;display:grid;place-items:center;flex:none;border-radius:17px;background:rgba(255,255,255,.16);font-size:25px}
+    .create-account-banner .eyebrow,.eyebrow{font-size:9px;font-weight:900;letter-spacing:.16em;opacity:.78}
+    .create-account-banner h2{margin:4px 0 3px;font:800 21px Manrope,sans-serif;letter-spacing:-.04em}
+    .create-account-banner p{margin:0;font-size:11px;color:rgba(255,255,255,.8)}
+    .create-account-close{margin-left:auto;align-self:flex-start;color:#fff;background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.18)}
+    .create-account-form{padding:22px 25px 23px}
+    .create-account-form .field{margin:0 0 17px;gap:8px}
+    .create-account-form .field label{font-size:10px;letter-spacing:.1em}
+    .create-account-form .field input{height:48px;background:var(--subtle);font-size:13px;border-radius:13px}
+    .username-input-wrap{display:flex;align-items:center;border:1px solid var(--line);border-radius:13px;background:var(--subtle);padding-left:14px;color:var(--green);font-weight:900}
+    .username-input-wrap:focus-within{border-color:#68b9a0;box-shadow:0 0 0 3px rgba(15,139,112,.11)}
+    .username-input-wrap input{border:0!important;box-shadow:none!important;background:transparent!important;padding-left:7px!important}
+    .create-account-form .field small{font-size:10px;color:var(--muted)}
+    .account-security-note{display:flex;gap:11px;padding:13px 14px;border:1px solid color-mix(in srgb,var(--green) 22%,var(--line));background:var(--mint);border-radius:14px;margin-top:4px}
+    .account-security-note>span{font-size:19px;color:var(--green)}
+    .account-security-note strong{font-size:11px;color:var(--text)}
+    .account-security-note p{font-size:10px;line-height:1.5;color:var(--muted);margin:3px 0 0}
+    .create-account-actions{margin-top:20px}
+    .create-account-actions .btn{padding:12px 16px}
+    .create-account-actions .btn.primary{min-width:150px}
+    .create-account-actions .btn span{margin-left:7px}
+    .create-account-form .status{font-size:11px;color:#d66a70;margin-top:10px;min-height:0}
+    .created-account-result{padding:26px;text-align:center}
+    .created-account-result .success-orb{width:54px;height:54px;display:grid;place-items:center;margin:0 auto 12px;border-radius:18px;background:var(--mint);color:var(--green);font-size:25px;font-weight:900}
+    .created-account-result .eyebrow{color:var(--green)}
+    .created-account-result h3{font:800 22px Manrope,sans-serif;margin:5px 0}
+    .result-intro{font-size:11px;color:var(--muted);margin:0 0 18px}
+    .credential-row{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:12px 13px;border:1px solid var(--line);border-radius:12px;margin:8px 0;background:var(--subtle)}
+    .credential-row small{font-size:9px;letter-spacing:.08em;font-weight:900;color:var(--muted)}
+    .credential-row strong{font-size:12px;overflow-wrap:anywhere;text-align:right}
+    .password-credential{background:var(--mint);border-color:color-mix(in srgb,var(--green) 25%,var(--line))}
+    .result-actions{display:flex;gap:8px;margin-top:17px}
+    .result-actions .btn{flex:1;padding:12px 9px}
+    .result-footnote{font-size:9px;color:var(--muted);margin:13px 0 0}
+    .button-spinner{display:inline-block;width:12px;height:12px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:cs-spin .7s linear infinite;vertical-align:-2px;margin-right:7px}
+    @keyframes cs-spin{to{transform:rotate(360deg)}}
+    [data-theme="dark"] .create-account-banner{background:linear-gradient(125deg,#105e58,#17475d)}
+    @media(max-width:1150px){.app-body{grid-template-columns:300px minmax(0,1fr)}.right-panel{display:none}}
+    @media(max-width:760px){
+      .app-body{grid-template-columns:1fr}.topbar-left .workspace-tag{display:none}
+      .topbar-right .btn{font-size:10px}.create-account-banner{padding:20px}
+      .create-account-form{padding:19px}.created-account-result{padding:21px}
+      .create-account-modal{max-height:calc(100dvh - 24px);overflow:auto}
+    }
+
   </style>
 </head>
 <body>
@@ -210,15 +269,52 @@
       try{const email=identity.includes('@')?identity:identity+'@users.chatspace.invalid';const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;if(!data.user?.email_confirmed_at)throw new Error('This account is not active. Ask the ChatSpace owner for help.');await handleSession(data.session);}
       catch(err){setAuthStatus(err.message||'Something went wrong. Please try again.','error');}finally{button.disabled=false;}
     });
-    $('adminCreateBtn').addEventListener('click',async()=>{
+    function makeTemporaryPassword(){
+      const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%';
+      const bytes=new Uint8Array(20);crypto.getRandomValues(bytes);
+      return Array.from(bytes,b=>alphabet[b%alphabet.length]).join('');
+    }
+    function openCreateAccountModal(){
       if(state.profile?.role!=='owner'){showToast('Only the owner can create accounts.',true);return;}
-      const display_name=prompt('Friend display name:');if(display_name===null)return;
-      const username=prompt('Username (3–20 letters, numbers or underscores):');if(username===null)return;
-      const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%';let password='';const bytes=new Uint8Array(18);crypto.getRandomValues(bytes);for(const b of bytes)password+=alphabet[b%alphabet.length];
-      const button=$('adminCreateBtn');button.disabled=true;
-      try{const {data,error}=await db.functions.invoke('admin-create-account',{body:{display_name,username,password}});if(error)throw error;if(data?.error)throw new Error(data.error);alert('CHATSPACE ACCOUNT CREATED\\n\\nName: '+display_name+'\\nUsername: '+data.username+'\\nTemporary password: '+password+'\\n\\nSend these details privately.');}
-      catch(err){showToast(err.message||'Could not create account.',true);}finally{button.disabled=false;}
-    });
+      $('modalRoot').innerHTML=`<div class="modal-backdrop" id="createAccountBackdrop">
+        <div class="modal create-account-modal">
+          <div class="create-account-banner"><div class="create-account-icon">✦</div><div><span class="eyebrow">OWNER WORKSPACE</span><h2>Create a friend account</h2><p>Set up their ChatSpace login in a few seconds.</p></div><button class="icon-btn create-account-close" id="closeCreateAccount" aria-label="Close">×</button></div>
+          <form id="createAccountForm" class="create-account-form">
+            <div class="field"><label for="newDisplayName">DISPLAY NAME</label><input id="newDisplayName" maxlength="40" minlength="2" required autocomplete="off" placeholder="e.g. Alex Perera"></div>
+            <div class="field"><label for="newUsername">USERNAME</label><div class="username-input-wrap"><span>@</span><input id="newUsername" maxlength="20" minlength="3" pattern="[a-z0-9_]{3,20}" required autocomplete="off" placeholder="alex123"></div><small>3–20 characters · lowercase letters, numbers and underscores</small></div>
+            <div class="account-security-note"><span>✧</span><div><strong>Secure temporary password</strong><p>ChatSpace will generate a strong password for you to share privately with your friend.</p></div></div>
+            <div class="modal-actions create-account-actions"><button class="btn" type="button" id="cancelCreateAccount">Cancel</button><button class="btn primary" type="submit" id="submitCreateAccount">Create account <span>↗</span></button></div>
+            <div class="status" id="createAccountStatus" aria-live="polite"></div>
+          </form>
+          <div id="createdAccountResult" class="created-account-result hidden"></div>
+        </div>
+      </div>`;
+      const close=()=>closeModal();
+      $('closeCreateAccount').addEventListener('click',close);
+      $('cancelCreateAccount').addEventListener('click',close);
+      $('createAccountBackdrop').addEventListener('click',e=>{if(e.target.id==='createAccountBackdrop')close();});
+      $('newUsername').addEventListener('input',e=>{e.target.value=e.target.value.toLowerCase().replace(/[^a-z0-9_]/g,'');});
+      $('createAccountForm').addEventListener('submit',async e=>{
+        e.preventDefault();
+        const display_name=$('newDisplayName').value.trim(),username=$('newUsername').value.trim();
+        if(display_name.length<2||!/^[a-z0-9_]{3,20}$/.test(username)){ $('createAccountStatus').textContent='Please check the name and username.';return; }
+        const button=$('submitCreateAccount');button.disabled=true;button.innerHTML='<span class="button-spinner"></span> Creating…';
+        $('createAccountStatus').textContent='Creating the account securely…';
+        const password=makeTemporaryPassword();
+        try{
+          const {data,error}=await db.functions.invoke('admin-create-account',{body:{display_name,username,password}});
+          if(error)throw error;if(data?.error)throw new Error(data.error);
+          $('createAccountForm').classList.add('hidden');
+          $('createdAccountResult').classList.remove('hidden');
+          $('createdAccountResult').innerHTML=`<div class="success-orb">✓</div><span class="eyebrow">ALL SET</span><h3>Account created!</h3><p class="result-intro">Share these login details privately with your friend.</p><div class="credential-row"><small>DISPLAY NAME</small><strong>${escapeHTML(display_name)}</strong></div><div class="credential-row"><small>USERNAME</small><strong>@${escapeHTML(data.username)}</strong></div><div class="credential-row password-credential"><small>TEMPORARY PASSWORD</small><strong id="generatedPassword">${escapeHTML(password)}</strong></div><div class="result-actions"><button class="btn primary" id="copyAccountDetails">Copy login details</button><button class="btn" id="doneCreateAccount">Done</button></div><p class="result-footnote">Keep this password private. It will only be shown here once.</p>`;
+          $('copyAccountDetails').addEventListener('click',()=>copyText('ChatSpace login\\nUsername: '+data.username+'\\nTemporary password: '+password));
+          $('doneCreateAccount').addEventListener('click',close);
+          showToast('Friend account created.');
+        }catch(err){$('createAccountStatus').textContent=err.message||'Could not create account.';button.disabled=false;button.innerHTML='Try again ↗';}
+      });
+      setTimeout(()=>$('newDisplayName')?.focus(),40);
+    }
+    $('adminCreateBtn').addEventListener('click',openCreateAccountModal);
 
     async function handleSession(session){
       if(!session?.user){state.user=null;state.profile=null;$('authScreen').classList.remove('hidden');$('appScreen').classList.add('hidden');return;}
