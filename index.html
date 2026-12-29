@@ -197,7 +197,8 @@
           <button class="btn primary" id="authSubmit" style="width:100%;padding:14px" type="submit">Log in ↗</button>
         </form>
         <div class="status" id="authStatus" style="margin-top:12px"></div>
-        <div class="modal-copy" style="margin-top:19px">ChatSpace accounts are created by the owner. Sign in with the username and password you were given.</div>
+        <button class="btn" id="requestAccessBtn" type="button" style="width:100%;margin-top:12px">Request to join ChatSpace ↗</button>
+        <div class="modal-copy" style="margin-top:14px">New here? Request access with your group's invitation code. The owner must approve your account before you can sign in.</div>
       </div>
     </div>
   </section>
@@ -284,6 +285,25 @@
       try{const email=identity.includes('@')?identity:identity+'@users.chatspace.invalid';const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;if(!data.user?.email_confirmed_at)throw new Error('This account is not active. Ask the ChatSpace owner for help.');await handleSession(data.session);}
       catch(err){setAuthStatus(err.message||'Something went wrong. Please try again.','error');}finally{button.disabled=false;}
     });
+    $('requestAccessBtn').addEventListener('click',openRequestAccessModal);
+    function openRequestAccessModal(){
+      $('modalRoot').innerHTML=`<div class="modal-backdrop" id="requestAccessBackdrop"><div class="modal"><div class="modal-head"><h2>Request to join</h2><button class="icon-btn" id="closeRequestAccess" type="button">×</button></div><p class="modal-copy">Create your own username and password, then enter the 4-digit code shared by your group. Your account stays locked until the owner approves it.</p><form id="requestAccessForm"><div class="field"><label for="requestDisplayName">YOUR DISPLAY NAME</label><input id="requestDisplayName" maxlength="40" minlength="2" required autocomplete="name" placeholder="Your name"></div><div class="field"><label for="requestUsername">CHOOSE A USERNAME</label><input id="requestUsername" maxlength="20" minlength="3" pattern="[a-z0-9_]{3,20}" required autocomplete="username" placeholder="your_username"></div><div class="field"><label for="requestPassword">CREATE A PASSWORD</label><input id="requestPassword" type="password" minlength="12" maxlength="128" required autocomplete="new-password" placeholder="At least 12 characters"></div><div class="field"><label for="requestInviteCode">GROUP INVITATION CODE</label><input id="requestInviteCode" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required placeholder="4-digit code"></div><div class="status" id="requestAccessStatus"></div><button class="btn primary" id="submitAccessRequest" type="submit" style="width:100%">Send approval request ↗</button></form></div></div>`;
+      const close=()=>closeModal();$('closeRequestAccess').addEventListener('click',close);
+      $('requestAccessBackdrop').addEventListener('click',e=>{if(e.target.id==='requestAccessBackdrop')close();});
+      $('requestInviteCode').addEventListener('input',e=>e.target.value=e.target.value.replace(/\\D/g,'').slice(0,4));
+      $('requestUsername').addEventListener('input',e=>e.target.value=e.target.value.toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,20));
+      $('requestAccessForm').addEventListener('submit',async e=>{
+        e.preventDefault();const button=$('submitAccessRequest');button.disabled=true;button.textContent='Submitting…';
+        try{
+          const body={display_name:$('requestDisplayName').value.trim(),username:$('requestUsername').value.trim(),password:$('requestPassword').value,invite_code:$('requestInviteCode').value.trim()};
+          const {data,error}=await db.functions.invoke('request-chatspace-access',{body});
+          if(error)throw error;if(data?.error)throw new Error(data.error);
+          $('requestAccessStatus').className='status good';$('requestAccessStatus').textContent=data?.message||'Request submitted. Wait for owner approval.';
+          $('submitAccessRequest').classList.add('hidden');
+        }catch(err){$('requestAccessStatus').className='status error';$('requestAccessStatus').textContent=err.message||'Could not submit your request.';button.disabled=false;button.textContent='Try again ↗';}
+      });
+    }
+
     function makeTemporaryPassword(){
       const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%';
       const bytes=new Uint8Array(20);crypto.getRandomValues(bytes);
@@ -337,6 +357,8 @@
         <div class="modal-head"><div><span class="eyebrow">OWNER WORKSPACE</span><h2 style="margin-top:4px">Manage accounts</h2></div><button class="icon-btn" id="closeManageAccounts" aria-label="Close">×</button></div>
         <p class="modal-copy">View every ChatSpace account. Owner accounts are protected. Deleting a member permanently removes their login.</p>
         <div class="field"><label for="accountSearch">SEARCH ACCOUNTS</label><input id="accountSearch" placeholder="Search by name or username…"></div>
+        <div class="account-manager-summary"><div><div class="eyebrow">PENDING APPROVALS</div><div class="account-manager-count" id="pendingApprovalCount">—</div></div><span class="small muted" id="pendingApprovalStatus">Loading requests…</span></div>
+        <div class="account-manager-list" id="pendingApprovalList"><div class="account-manager-empty">Loading requests…</div></div>
         <div class="account-manager-summary"><div><div class="eyebrow">REGISTERED ACCOUNTS</div><div class="account-manager-count" id="accountManagerCount">—</div></div><span class="small muted" id="accountManagerStatus">Loading accounts…</span></div>
         <div class="account-manager-list" id="accountManagerList"><div class="account-manager-empty">Loading accounts…</div></div>
       </div></div>`;
@@ -352,7 +374,8 @@
         $('accountManagerList').innerHTML=filtered.length?filtered.map(u=>{
           const isSelf=u.id===state.user.id,isOwner=u.role==='owner';
           const created=u.created_at?new Date(u.created_at).toLocaleDateString([], {day:'numeric',month:'short',year:'numeric'}):'Unknown date';
-          return `<div class="account-manager-row">${avatarMarkup({display_name:u.display_name})}<div class="account-manager-meta"><strong>${escapeHTML(u.display_name)}</strong><small>@${escapeHTML(u.username||'no-username')} · Joined ${escapeHTML(created)}</small></div><span class="account-manager-role">${escapeHTML(u.role)}</span>${isSelf?'<span class="tiny muted">You</span>':isOwner?'<span class="tiny muted">Protected</span>':`<button class="btn" type="button" data-reset-account="${escapeHTML(u.id)}">Reset password</button><button class="btn danger" type="button" data-delete-account="${escapeHTML(u.id)}">Delete</button>`}</div>`;
+          const approval=u.approval_status||'approved';
+          return `<div class="account-manager-row">${avatarMarkup({display_name:u.display_name})}<div class="account-manager-meta"><strong>${escapeHTML(u.display_name)}</strong><small>@${escapeHTML(u.username||'no-username')} · Joined ${escapeHTML(created)}</small></div><span class="account-manager-role">${escapeHTML(approval==='pending'?'Pending':approval==='rejected'?'Rejected':u.role)}</span>${isSelf?'<span class="tiny muted">You</span>':isOwner?'<span class="tiny muted">Protected</span>':`<button class="btn" type="button" data-reset-account="${escapeHTML(u.id)}">Reset password</button><button class="btn danger" type="button" data-delete-account="${escapeHTML(u.id)}">Delete</button>`}</div>`;
         }).join(''):'<div class="account-manager-empty">No accounts match that search.</div>';
         $('accountManagerList').querySelectorAll('[data-reset-account]').forEach(button=>button.addEventListener('click',()=>{const target=users.find(u=>u.id===button.dataset.resetAccount);if(target)showResetAccountConfirmation(target);}));
         $('accountManagerList').querySelectorAll('[data-delete-account]').forEach(button=>button.addEventListener('click',()=>{
@@ -361,6 +384,31 @@
         }));
       };
       $('accountSearch').addEventListener('input',render);
+      const loadPendingApprovals=async()=>{
+        $('pendingApprovalStatus').textContent='Loading…';
+        try{
+          const {data,error}=await db.functions.invoke('admin-manage-accounts',{body:{action:'list_requests'}});
+          if(error)throw error;if(data?.error)throw new Error(data.error);
+          const requests=Array.isArray(data?.requests)?data.requests:[];
+          $('pendingApprovalCount').textContent=String(requests.length);
+          $('pendingApprovalStatus').textContent=requests.length?'Waiting for your review':'All caught up';
+          $('pendingApprovalList').innerHTML=requests.length?requests.map(r=>`<div class="account-manager-row"><div class="account-manager-meta"><strong>${escapeHTML(r.display_name)}</strong><small>@${escapeHTML(r.username)} · ${escapeHTML(r.group_name)} · ${escapeHTML(new Date(r.requested_at).toLocaleString())}</small></div><button class="btn primary" type="button" data-approve-request="${escapeHTML(r.id)}">Approve</button><button class="btn danger" type="button" data-reject-request="${escapeHTML(r.id)}">Reject</button></div>`).join(''):'<div class="account-manager-empty">No pending approval requests.</div>';
+          $('pendingApprovalList').querySelectorAll('[data-approve-request]').forEach(b=>b.addEventListener('click',()=>reviewAccessRequest(b.dataset.approveRequest,'approve')));
+          $('pendingApprovalList').querySelectorAll('[data-reject-request]').forEach(b=>b.addEventListener('click',()=>reviewAccessRequest(b.dataset.rejectRequest,'reject')));
+        }catch(err){$('pendingApprovalStatus').textContent='Could not load';$('pendingApprovalList').innerHTML='<div class="account-manager-empty">Could not load requests. Close and reopen this panel.</div>';}
+      };
+      const reviewAccessRequest=async(requestId,decision)=>{
+        const label=decision==='approve'?'Approve this person and let them sign in?':'Reject this access request?';
+        if(!confirm(label))return;
+        try{
+          const {data,error}=await db.functions.invoke('admin-manage-accounts',{body:{action:'review_request',request_id:requestId,decision}});
+          if(error)throw error;if(data?.error)throw new Error(data.error);
+          showToast(decision==='approve'?'Member approved and added to the group.':'Request rejected.');
+          await loadPendingApprovals();const refresh=await db.functions.invoke('admin-manage-accounts',{body:{action:'list'}});
+          if(!refresh.error&&!refresh.data?.error){users=Array.isArray(refresh.data?.users)?refresh.data.users:[];render();}
+        }catch(err){showToast(err.message||'Could not review request.',true);}
+      };
+      loadPendingApprovals();
       try{
         const {data,error}=await db.functions.invoke('admin-manage-accounts',{body:{action:'list'}});
         if(error)throw error;if(data?.error)throw new Error(data.error);
@@ -408,12 +456,18 @@
     async function handleSession(session){
       if(!session?.user){state.user=null;state.profile=null;$('authScreen').classList.remove('hidden');$('appScreen').classList.add('hidden');return;}
       if(!session.user.email_confirmed_at){await db.auth.signOut();$('authScreen').classList.remove('hidden');$('appScreen').classList.add('hidden');setAuthStatus('Please verify your email before using ChatSpace.','error');return;}
-      state.user=session.user;$('authScreen').classList.add('hidden');$('appScreen').classList.remove('hidden');await loadWorkspace();if(state.profile?.must_change_password)openRequiredPasswordChangeModal();setupGlobalNotifications();
+      state.user=session.user;
+      const {data:gateProfile,error:gateError}=await db.from('profiles').select('approval_status').eq('id',session.user.id).maybeSingle();
+      if(gateError||!gateProfile||gateProfile.approval_status!=='approved'){
+        await db.auth.signOut();state.user=null;$('authScreen').classList.remove('hidden');$('appScreen').classList.add('hidden');
+        setAuthStatus(gateProfile?.approval_status==='rejected'?'Your access request was not approved. Contact the group owner.':'Your account is waiting for owner approval.','error');return;
+      }
+      $('authScreen').classList.add('hidden');$('appScreen').classList.remove('hidden');await loadWorkspace();if(state.profile?.must_change_password)openRequiredPasswordChangeModal();setupGlobalNotifications();
     }
 
     async function loadWorkspace(){
       if(!state.user)return;
-      const {data:profile,error}=await db.from('profiles').select('id,username,display_name,avatar_url,bio,must_change_password,role,created_at').eq('id',state.user.id).maybeSingle();
+      const {data:profile,error}=await db.from('profiles').select('id,username,display_name,avatar_url,bio,must_change_password,approval_status,role,created_at').eq('id',state.user.id).maybeSingle();
       if(error){showToast('Profile error: '+error.message,true);return;}if(!profile){showToast('Your profile is still being prepared. Refresh in a moment.',true);return;}state.profile=profile;$('adminCreateBtn').classList.toggle('hidden',profile.role!=='owner');$('adminManageBtn').classList.toggle('hidden',profile.role!=='owner');updateMyIdentity();
       const {data:memberships,error:membershipError}=await db.from('group_members').select('group_id,role').eq('user_id',state.user.id);if(membershipError){showToast('Could not load groups: '+membershipError.message,true);return;}
       const groupIds=(memberships||[]).map(x=>x.group_id),roleMap=new Map((memberships||[]).map(x=>[x.group_id,x.role]));
