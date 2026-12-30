@@ -194,7 +194,39 @@
 .right-panel{background:#111b21;border-left-color:#26343b}.details-card{background:#202c33;border-color:#2a3942}.auth-wrap{background:#111b21;border-color:#26343b}.auth-card{background:#111b21}.field input,.field textarea,.search-input{background:#202c33;border-color:#2a3942}.filter-tabs button.active{background:#123b32;color:#53d9b3}.typing-line{color:#53d9b3}
 .online-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#00a884;border:2px solid #111b21;margin-left:4px;vertical-align:middle}.conversation-item .avatar-wrap{position:relative;flex:none}.conversation-item .avatar-wrap .online-dot{position:absolute;right:0;bottom:0;width:12px;height:12px;border:2px solid #111b21}
 @media(max-width:1150px){.app-body{grid-template-columns:310px minmax(0,1fr)}}@media(max-width:760px){#appScreen{padding:0}.app-frame{height:100dvh}.topbar{height:57px}.app-body{grid-template-columns:1fr}.chat-header{height:62px}.composer-wrap{padding-bottom:calc(8px + env(safe-area-inset-bottom))}}
-</style>
+
+/* ChatSpace 2.0 — Updates */
+.updates-nav{border-color:rgba(0,168,132,.35);color:#5ed9b6;background:#123b32}
+.updates-nav.active{background:#00a884;color:#062b23;border-color:#00a884}
+.updates-view{grid-column:1/-1;min-width:0;overflow:auto;padding:clamp(20px,4vw,48px);background:var(--page)}
+.updates-heading{max-width:1050px;margin:0 auto 24px;display:flex;align-items:flex-start;justify-content:space-between;gap:18px}
+.updates-heading h1{font:800 clamp(30px,4vw,42px)/1.05 Manrope,sans-serif;letter-spacing:-.055em;margin:8px 0}
+.updates-heading p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
+.status-composer{max-width:1050px;margin:0 auto 30px;padding:20px;border:1px solid var(--line);border-radius:20px;background:var(--shell);box-shadow:0 12px 35px rgba(0,0,0,.10)}
+.status-compose-top{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.status-compose-top strong,.status-compose-top small{display:block}
+.status-compose-top strong{font-size:13px}.status-compose-top small{font-size:11px;color:var(--muted);margin-top:3px}
+.status-composer textarea{width:100%;min-height:105px;resize:vertical;border:1px solid var(--line);border-radius:14px;background:var(--subtle);color:var(--text);padding:14px;outline:none;font:500 14px/1.6 'DM Sans',sans-serif}
+.status-composer textarea:focus{border-color:#00a884;box-shadow:0 0 0 3px rgba(0,168,132,.12)}
+.status-compose-bottom{display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-top:12px}
+.status-compose-bottom select{margin-right:auto;border:1px solid var(--line);border-radius:10px;background:var(--subtle);color:var(--text);padding:9px 12px;font-size:11px}
+.status-compose-bottom span{font-size:10px;color:var(--muted)}
+.updates-list-heading{max-width:1050px;margin:0 auto 13px;display:flex;align-items:center;justify-content:space-between}
+.updates-list-heading h2{font:800 17px Manrope,sans-serif;margin:0}
+.updates-list{max-width:1050px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:13px}
+.status-card{position:relative;min-height:190px;padding:17px;border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;color:#fff;box-shadow:0 10px 26px rgba(0,0,0,.13)}
+.status-card.green{background:linear-gradient(145deg,#087b62,#064b43)}.status-card.blue{background:linear-gradient(145deg,#2468a4,#233c72)}.status-card.violet{background:linear-gradient(145deg,#7653a8,#46346f)}.status-card.orange{background:linear-gradient(145deg,#c66b30,#854322)}.status-card.slate{background:linear-gradient(145deg,#526575,#293943)}
+.status-card:after{content:"";position:absolute;width:180px;height:180px;border:1px solid rgba(255,255,255,.12);border-radius:50%;right:-80px;top:-90px;box-shadow:0 0 0 22px rgba(255,255,255,.035),0 0 0 46px rgba(255,255,255,.025);pointer-events:none}
+.status-card-top,.status-card-bottom{position:relative;z-index:1;display:flex;align-items:center;gap:10px}
+.status-card-top .avatar{width:36px;height:36px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.17);color:#fff}
+.status-card-user{min-width:0;flex:1}.status-card-user strong,.status-card-user small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.status-card-user strong{font-size:12px}.status-card-user small{font-size:10px;color:rgba(255,255,255,.72);margin-top:3px}
+.status-card-body{position:relative;z-index:1;font:700 19px/1.35 Manrope,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;margin:22px 0}
+.status-card-bottom{justify-content:space-between;font-size:10px;color:rgba(255,255,255,.76)}
+.status-delete{border:1px solid rgba(255,255,255,.3);border-radius:9px;padding:6px 9px;background:rgba(0,0,0,.13);color:#fff;font-size:10px}
+.updates-empty{grid-column:1/-1;text-align:center;padding:44px 20px;border:1px dashed var(--line);border-radius:18px;color:var(--muted);font-size:12px;background:var(--shell)}
+@media(max-width:760px){.updates-view{padding:20px 14px calc(28px + env(safe-area-inset-bottom))}.updates-heading{align-items:flex-start}.updates-heading h1{font-size:32px}.status-composer{padding:15px}.status-compose-bottom{flex-wrap:wrap}.status-compose-bottom select{margin-right:auto}.status-compose-bottom .btn{width:100%}.updates-list{grid-template-columns:1fr}}
+
+  </style>
 </head>
 <body>
   <section id="authScreen">
@@ -232,14 +264,14 @@
       <header class="topbar">
         <div class="topbar-left"><div class="brand"><span class="brand-mark">✦</span><span>ChatSpace</span></div><span class="workspace-tag">YOUR PRIVATE CIRCLE</span></div>
         <div class="topbar-right">
-          <button class="btn hidden" id="installAppBtn" type="button">⇩ Install app</button><button class="btn" id="notifyBtn" type="button">♧ Notifications</button><button class="btn" id="newChatBtn" type="button">＋ New chat</button>
+          <button class="btn hidden" id="installAppBtn" type="button">⇩ Install app</button><button class="btn updates-nav" id="updatesNavBtn" type="button">◉ Updates</button><button class="btn" id="notifyBtn" type="button">♧ Notifications</button><button class="btn" id="newChatBtn" type="button">＋ New chat</button>
           <button class="btn" id="newGroupBtn" type="button">＋ Group</button><button class="btn hidden" id="adminCreateBtn" type="button">＋ Create account</button><button class="btn hidden" id="adminManageBtn" type="button">♙ Manage users</button>
           <button class="icon-btn" id="themeBtn" title="Switch theme" type="button">☾</button>
           <button class="icon-btn" id="profileBtn" title="Profile settings" type="button"><span id="topAvatarText">Y</span></button>
         </div>
       </header>
       <div class="app-body">
-        <aside class="sidebar">
+        <aside class="sidebar" id="sidebar">
           <div class="sidebar-head">
             <div class="sidebar-user"><div class="avatar" id="sideAvatar">Y</div><div class="user-info"><strong id="sideName">ChatSpace member</strong><small id="sideHandle">@member</small></div><button class="icon-btn" id="refreshBtn" title="Refresh" type="button">↻</button></div>
             <div class="search-wrap"><span class="search-icon">⌕</span><input class="search-input" id="conversationSearch" placeholder="Search chats and groups…"></div>
@@ -248,7 +280,7 @@
           <div class="conversation-list" id="conversationList"></div>
           <div class="sidebar-footer"><small id="connectionLabel">● Connected to ChatSpace</small><button class="btn ghost" id="signOutBtn" type="button" style="padding:7px 9px">Sign out</button></div>
         </aside>
-        <main class="chat-main">
+        <main class="chat-main" id="chatMain">
           <div class="welcome-wrap" id="welcomeState"><div class="welcome-card"><div class="empty-symbol">✧</div><div class="eyebrow">A LITTLE SPACE FOR YOUR PEOPLE</div><h2 id="welcomeTitle">Your conversations, together.</h2><p class="modal-copy" id="welcomeText">Choose a chat on the left, start a private conversation, or open your group.</p><div id="welcomeActions" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:18px"><button class="btn primary" id="welcomeNewChat" type="button">Start a chat</button><button class="btn" id="welcomeJoinGroup" type="button">Join with a code</button></div></div></div>
           <div id="chatView" class="hidden" style="display:flex;flex-direction:column;min-height:0;flex:1">
             <header class="chat-header">
@@ -273,6 +305,17 @@
           </div>
         </main>
         <aside class="right-panel" id="rightPanel"><div class="right-heading">CHAT DETAILS</div><div class="details-card"><div class="avatar">✦</div><h3>Welcome to ChatSpace</h3><p>Choose a conversation to see its details and members.</p></div></aside>
+        <section class="updates-view hidden" id="updatesView">
+          <div class="updates-heading"><div><div class="eyebrow">YOUR CIRCLE, RIGHT NOW</div><h1>Updates</h1><p>Share a quick text update with people in your groups. Updates disappear after 24 hours.</p></div><button class="btn" id="refreshStatusesBtn" type="button">↻ Refresh</button></div>
+          <div class="status-composer">
+            <div class="status-compose-top"><div class="avatar" id="statusComposerAvatar">Y</div><div><strong>Post a status</strong><small>Only people who share one of your groups can see it.</small></div></div>
+            <textarea id="statusComposerInput" maxlength="500" rows="3" placeholder="What's happening?"></textarea>
+            <div class="status-compose-bottom"><select id="statusBackground" aria-label="Status background"><option value="green">Green</option><option value="blue">Blue</option><option value="violet">Violet</option><option value="orange">Orange</option><option value="slate">Slate</option></select><span id="statusCharCount">0 / 500</span><button class="btn primary" id="publishStatusBtn" type="button">Share status ↗</button></div>
+            <div class="status" id="statusComposerMessage" aria-live="polite"></div>
+          </div>
+          <div class="updates-list-heading"><h2>Recent updates</h2><span class="small muted">Newest first · 24 hours</span></div>
+          <div class="updates-list" id="updatesList"><div class="updates-empty">Loading updates…</div></div>
+        </section>
       </div>
     </div>
   </section>
@@ -294,7 +337,7 @@
     const state = {
       user:null, profile:null, groups:[], members:[], dms:[], active:null, messages:[], reactions:[], preferences:[], bookmarks:[], messageSearch:'', passwordGateOpen:false, notificationChannel:null, presenceChannel:null,
       channel:null, filter:'all', peerReadAt:null, replyTo:null, typingTimer:null, toastTimer:null,
-      signedUrls:new Map(), mediaRecorder:null, mediaChunks:[], online:new Set(), groupMembers:[]
+      signedUrls:new Map(), mediaRecorder:null, mediaChunks:[], online:new Set(), groupMembers:[], page:"chats", statuses:[]
     };
     const EMOJIS = ['❤️','😂','👍','😮','😢','🔥','🎉','🙏'];
     let authMode='login';
@@ -494,6 +537,74 @@
       $('authScreen').classList.add('hidden');$('appScreen').classList.remove('hidden');await loadWorkspace();if(state.profile?.must_change_password)openRequiredPasswordChangeModal();setupGlobalPresence();setupGlobalNotifications();
     }
 
+
+    function showChats(){
+      state.page='chats';
+      $('updatesView').classList.add('hidden');
+      $('updatesNavBtn').classList.remove('active');
+      $('sidebar').classList.remove('hidden');
+      $('chatMain').classList.remove('hidden');
+      $('rightPanel').classList.remove('hidden');
+    }
+    async function openUpdates(){
+      state.page='updates';
+      $('sidebar').classList.add('hidden');
+      $('chatMain').classList.add('hidden');
+      $('rightPanel').classList.add('hidden');
+      $('updatesView').classList.remove('hidden');
+      $('updatesNavBtn').classList.add('active');
+      $('appFrame').classList.remove('chat-open');
+      $('statusComposerAvatar').innerHTML=state.profile?.avatar_url?'<img src="'+escapeHTML(state.profile.avatar_url)+'" alt="">':escapeHTML(initials(state.profile?.display_name||'You'));
+      $('statusComposerMessage').textContent='';
+      await loadStatuses();
+    }
+    async function loadStatuses(){
+      $('updatesList').innerHTML='<div class="updates-empty">Loading updates…</div>';
+      const {data,error}=await db.from('chat_statuses')
+        .select('id,user_id,body,background,created_at,expires_at,profiles!chat_statuses_user_id_fkey(display_name,username,avatar_url)')
+        .gt('expires_at',new Date().toISOString())
+        .order('created_at',{ascending:false}).limit(100);
+      if(error){$('updatesList').innerHTML='<div class="updates-empty">Could not load updates. '+escapeHTML(error.message)+'</div>';return;}
+      state.statuses=data||[];
+      renderUpdates();
+    }
+    function renderUpdates(){
+      const rows=state.statuses||[];
+      if(!rows.length){$('updatesList').innerHTML='<div class="updates-empty">No updates yet. Share the first one with your circle.</div>';return;}
+      $('updatesList').innerHTML=rows.map(s=>{
+        const profile=Array.isArray(s.profiles)?s.profiles[0]:s.profiles;
+        const name=profile?.display_name||'ChatSpace member';
+        const avatar=profile?.avatar_url?'<img src="'+escapeHTML(profile.avatar_url)+'" alt="">':escapeHTML(initials(name));
+        const expiry=Math.max(0,Math.ceil((new Date(s.expires_at)-Date.now())/3600000));
+        return '<article class="status-card '+escapeHTML(s.background)+'"><div class="status-card-top"><div class="avatar">'+avatar+'</div><div class="status-card-user"><strong>'+escapeHTML(name)+(s.user_id===state.user.id?' · You':'')+'</strong><small>@'+escapeHTML(profile?.username||'member')+'</small></div></div><div class="status-card-body">'+escapeHTML(s.body)+'</div><div class="status-card-bottom"><span>'+escapeHTML(timeLabel(s.created_at))+' · '+(expiry<=1?'Expires within 1 hour':'Expires in '+expiry+' hours')+'</span>'+(s.user_id===state.user.id?'<button class="status-delete" data-delete-status="'+escapeHTML(s.id)+'" type="button">Delete</button>':'')+'</div></article>';
+      }).join('');
+      $('updatesList').querySelectorAll('[data-delete-status]').forEach(button=>button.addEventListener('click',()=>deleteStatus(button.dataset.deleteStatus)));
+    }
+    async function publishStatus(){
+      const input=$('statusComposerInput'),body=input.value.trim(),background=$('statusBackground').value,button=$('publishStatusBtn');
+      if(!body){$('statusComposerMessage').textContent='Write something before sharing.';return;}
+      if(body.length>500){$('statusComposerMessage').textContent='Statuses can be up to 500 characters.';return;}
+      button.disabled=true;button.textContent='Sharing…';
+      try{
+        const {error}=await db.from('chat_statuses').insert({user_id:state.user.id,body,background});
+        if(error)throw error;
+        input.value='';$('statusCharCount').textContent='0 / 500';$('statusComposerMessage').textContent='Your status is shared.';
+        showToast('Status shared. It will disappear after 24 hours.');
+        await loadStatuses();
+      }catch(error){$('statusComposerMessage').textContent=error.message||'Could not share your status.';}
+      finally{button.disabled=false;button.textContent='Share status ↗';}
+    }
+    async function deleteStatus(id){
+      if(!confirm('Delete this status?'))return;
+      const {error}=await db.from('chat_statuses').delete().eq('id',id);
+      if(error){showToast('Could not delete status: '+error.message,true);return;}
+      state.statuses=state.statuses.filter(s=>s.id!==id);renderUpdates();showToast('Status deleted.');
+    }
+    $('updatesNavBtn').addEventListener('click',openUpdates);
+    $('refreshStatusesBtn').addEventListener('click',loadStatuses);
+    $('publishStatusBtn').addEventListener('click',publishStatus);
+    $('statusComposerInput').addEventListener('input',()=>{$('statusCharCount').textContent=$('statusComposerInput').value.length+' / 500';});
+
     async function loadWorkspace(){
       if(!state.user)return;
       const {data:profile,error}=await db.from('profiles').select('id,username,display_name,avatar_url,bio,must_change_password,approval_status,role,created_at').eq('id',state.user.id).maybeSingle();
@@ -546,6 +657,7 @@
     }
     async function clearActive(){if(state.channel){await db.removeChannel(state.channel);state.channel=null;}state.active=null;state.messages=[];state.reactions=[];}
     async function openConversation(item){
+      showChats();
       state.messageSearch='';$('chatSearchBar').classList.add('hidden');$('chatMessageSearch').value='';$('chatSearchCount').textContent='';
       if(state.channel){await db.removeChannel(state.channel);state.channel=null;}state.active=item;state.replyTo=null;state.signedUrls.clear();$('replyingBar').classList.add('hidden');$('welcomeState').classList.add('hidden');$('chatView').classList.remove('hidden');$('appFrame').classList.add('chat-open');renderSidebar();
       if(item.kind==='group'){
