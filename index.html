@@ -686,7 +686,7 @@
       $('welcomeActions').innerHTML=`<button class="btn primary" id="welcomeNewChat" type="button">Start a chat</button>${state.profile?.role==='owner'?'<button class="btn" id="welcomeCreateGroup" type="button">Create a group</button>':'<button class="btn" id="welcomeJoinGroup" type="button">Join with a code</button>'}`;
       $('welcomeNewChat').addEventListener('click',openNewChatModal);const c=$('welcomeCreateGroup');if(c)c.addEventListener('click',openCreateGroupModal);const j=$('welcomeJoinGroup');if(j)j.addEventListener('click',openJoinGroupModal);
     }
-    async function clearActive(){if(state.channel){await db.removeChannel(state.channel);state.channel=null;}state.active=null;state.messages=[];state.reactions=[];}
+    async function clearActive(){if(state.channel){await db.removeChannel(state.channel);state.channel=null;}if(state.callChannel){await db.removeChannel(state.callChannel);state.callChannel=null;}state.active=null;state.messages=[];state.reactions=[];}
     async function openConversation(item){
       showChats();
       state.messageSearch='';$('chatSearchBar').classList.add('hidden');$('chatMessageSearch').value='';$('chatSearchCount').textContent='';
@@ -697,7 +697,7 @@
         await loadGroupMessages();
       }else{
         const peer=item.peer;$('headerTitle').textContent=peer.display_name||'Chat member';$('headerSubtitle').textContent=state.online.has(peer.id)?'● Online':'Private conversation';$('chatAvatar').innerHTML=peer.avatar_url?`<img src="${escapeHTML(peer.avatar_url)}" alt="">`:escapeHTML(initials(peer.display_name));$('headerActions').innerHTML='<button class="icon-btn" id="chatSearchToggle" title="Search messages">⌕</button><button class="icon-btn" id="pinnedBtn" title="Pinned messages">📌</button><button class="icon-btn" id="audioCallBtn" title="Start voice call">☎</button><button class="icon-btn" id="videoCallBtn" title="Start video call">▣</button><button class="icon-btn" id="chatOptionsBtn" title="Chat settings">⋯</button><button class="icon-btn" id="detailsBtn" title="Contact details">ⓘ</button>';$('chatOptionsBtn').addEventListener('click',openChatOptions);$('detailsBtn').addEventListener('click',loadDetails);
-        await loadDirectMessages();
+        await loadDirectMessages();$('audioCallBtn').addEventListener('click',()=>startCall('audio'));$('videoCallBtn').addEventListener('click',()=>startCall('video'));await setupCallSignals(item);
       }
       $('pinnedBtn').addEventListener('click',openPinnedMessages);await loadPinnedMessages();
       $('pinnedBar').onclick=openPinnedMessages;
@@ -754,9 +754,9 @@
     function setReply(message){state.replyTo=message;$('replyingBar').classList.remove('hidden');$('replyingText').textContent=(message.body||message.attachment_name||'Attachment').slice(0,100);$('messageInput').focus();}
     function clearReply(){state.replyTo=null;$('replyingBar').classList.add('hidden');$('replyingText').textContent='';}$('cancelReply').addEventListener('click',clearReply);
     async function openChatOptions(){
-      if(!state.active)return;const p=getChatPreference(state.active.kind,state.active.id);
-      $('modalRoot').innerHTML=`<div class="modal-backdrop"><div class="modal"><div class="modal-head"><h2>Personalise this chat</h2><button class="icon-btn" id="closeChatOptions">×</button></div><p class="modal-copy">These settings are private to your account and follow you when you sign in on another device.</p><div class="field"><label for="chatWallpaper">CHAT WALLPAPER</label><select id="chatWallpaper" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--subtle);color:var(--text)"><option value="default">Classic ChatSpace</option><option value="ocean">Ocean blue</option><option value="forest">Forest green</option><option value="sunset">Sunset</option><option value="lavender">Lavender</option><option value="midnight">Midnight</option></select><small class="muted">Choose a different look for this conversation.</small></div><div class="admin-tools"><button class="btn" id="togglePin">${p.is_pinned?'📌 Unpin chat':'📌 Pin chat'}</button><button class="btn" id="toggleArchive">${p.is_archived?'↩ Unarchive chat':'▣ Archive chat'}</button><button class="btn" id="toggleMute">${p.is_muted?'🔔 Unmute notifications':'🔕 Mute notifications'}</button></div></div></div>`;
-      $('chatWallpaper').value=p.wallpaper_key||'default';
+      if(!state.active)return;const p=getChatPreference(state.active.kind,state.active.id);const setting=await db.from('chat_disappearing_settings').select('duration_seconds').eq('chat_kind',state.active.kind).eq('chat_id',state.active.id).maybeSingle();const currentDuration=setting.data?.duration_seconds||0;
+      $('modalRoot').innerHTML=`<div class="modal-backdrop"><div class="modal"><div class="modal-head"><h2>Personalise this chat</h2><button class="icon-btn" id="closeChatOptions">×</button></div><p class="modal-copy">These settings are private to your account and follow you when you sign in on another device.</p><div class="field"><label for="chatWallpaper">CHAT WALLPAPER</label><select id="chatWallpaper" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--subtle);color:var(--text)"><option value="default">Classic ChatSpace</option><option value="ocean">Ocean blue</option><option value="forest">Forest green</option><option value="sunset">Sunset</option><option value="lavender">Lavender</option><option value="midnight">Midnight</option></select><small class="muted">Choose a different look for this conversation.</small></div><div class="field"><label for="disappearingDuration">DISAPPEARING MESSAGES</label><select id="disappearingDuration" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--subtle);color:var(--text)"><option value="0">Off</option><option value="86400">24 hours</option><option value="604800">7 days</option><option value="7776000">90 days</option></select><small class="muted">Applies to new messages sent by everyone in this conversation.</small></div><div class="admin-tools"><button class="btn" id="togglePin">${p.is_pinned?'📌 Unpin chat':'📌 Pin chat'}</button><button class="btn" id="toggleArchive">${p.is_archived?'↩ Unarchive chat':'▣ Archive chat'}</button><button class="btn" id="toggleMute">${p.is_muted?'🔔 Unmute notifications':'🔕 Mute notifications'}</button></div></div></div>`;
+      $('chatWallpaper').value=p.wallpaper_key||'default';$('disappearingDuration').value=String(currentDuration);$('disappearingDuration').onchange=async()=>{const duration_seconds=Number($('disappearingDuration').value);const result=await db.from('chat_disappearing_settings').upsert({chat_kind:state.active.kind,chat_id:state.active.id,duration_seconds,updated_by:state.user.id},{onConflict:'chat_kind,chat_id'});if(result.error){showToast('Could not update disappearing messages: '+result.error.message,true);$('disappearingDuration').value=String(currentDuration);}else showToast(duration_seconds?'Disappearing messages enabled.':'Disappearing messages turned off.');};
       $('chatWallpaper').onchange=async()=>{const select=$('chatWallpaper'),previous=p.wallpaper_key||'default';select.disabled=true;const ok=await saveChatPreference({wallpaper_key:select.value});if(ok)showToast('Chat wallpaper updated.');else select.value=previous;select.disabled=false;};
       $('closeChatOptions').onclick=closeModal;
       $('togglePin').onclick=async()=>{if(await saveChatPreference({is_pinned:!p.is_pinned})){closeModal();showToast(p.is_pinned?'Chat unpinned.':'Chat pinned.');}};
@@ -897,6 +897,89 @@
     $('installAppBtn').addEventListener('click',async()=>{if(!deferredInstallPrompt){showToast('Use Chrome menu → Install ChatSpace to install the app.');return;}deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;$('installAppBtn').classList.add('hidden');});
     if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone)$('installAppBtn').classList.add('hidden');
     $('notifyBtn').addEventListener('click',async()=>{if(!('Notification' in window)){showToast('This browser does not support notifications.',true);return;}const permission=await Notification.requestPermission();if(permission==='granted'){$('notifyBtn').textContent='♧ Notifications on';showToast('Notifications enabled while ChatSpace is running.');}else showToast('Notification permission was not granted.',true);});
+
+    async function setupCallSignals(item){
+      if(state.callChannel){await db.removeChannel(state.callChannel);state.callChannel=null;}
+      state.callChannel=db.channel('call-signals-'+item.id)
+        .on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_call_signals',filter:'conversation_id=eq.'+item.id},({new:signal})=>handleCallSignal(signal))
+        .subscribe(async status=>{
+          if(status==='SUBSCRIBED'){
+            const {data}=await db.from('chat_call_signals').select('*').eq('conversation_id',item.id).eq('to_user',state.user.id).eq('event','offer').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(1);
+            if(data?.[0])handleCallSignal(data[0]);
+          }
+        });
+    }
+    async function sendCallSignal(event,payload=null){
+      const call=state.call;if(!call||!state.active)return;
+      const {error}=await db.from('chat_call_signals').insert({conversation_id:state.active.id,call_id:call.id,from_user:state.user.id,to_user:call.peerId,event,payload,expires_at:new Date(Date.now()+10*60*1000).toISOString()});
+      if(error)throw error;
+    }
+    function showCallScreen(kind,peerName){
+      $('modalRoot').innerHTML='<div class="call-screen"><div class="call-panel"><div class="call-status" id="callStatus">Connecting…</div><div class="call-video-stage"><video id="remoteCallVideo" class="call-remote" autoplay playsinline></video><video id="localCallVideo" class="call-local" autoplay muted playsinline></video></div><div class="call-controls"><button id="toggleCallMic">Mute microphone</button><button id="toggleCallCamera">Turn camera off</button><button id="endCallBtn" class="call-end">End call</button></div></div></div>';
+      $('callStatus').textContent=(kind==='video'?'Video':'Voice')+' call · '+peerName;
+      $('toggleCallMic').onclick=()=>{const track=state.call?.stream?.getAudioTracks()[0];if(track){track.enabled=!track.enabled;$('toggleCallMic').textContent=track.enabled?'Mute microphone':'Unmute microphone';}};
+      $('toggleCallCamera').onclick=()=>{const track=state.call?.stream?.getVideoTracks()[0];if(track){track.enabled=!track.enabled;$('toggleCallCamera').textContent=track.enabled?'Turn camera off':'Turn camera on';}};
+      $('endCallBtn').onclick=()=>endCall(true);
+      if(kind==='audio')$('toggleCallCamera').classList.add('hidden');
+    }
+    function attachCallPeer(call){
+      const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]});
+      call.pc=pc;
+      pc.onicecandidate=event=>{if(event.candidate)sendCallSignal('ice',event.candidate.toJSON()).catch(e=>showToast('Call network signal failed: '+e.message,true));};
+      pc.ontrack=event=>{const video=$('remoteCallVideo');if(video)video.srcObject=event.streams[0];};
+      pc.onconnectionstatechange=()=>{const status=$('callStatus');if(status){status.textContent=pc.connectionState==='connected'?'Connected':pc.connectionState==='failed'?'Could not connect — this network may need a TURN relay':pc.connectionState==='disconnected'?'Connection interrupted':pc.connectionState==='closed'?'Call ended':'Connecting…';}};
+      return pc;
+    }
+    async function startCall(kind){
+      if(!state.active||state.active.kind!=='dm'||state.call)return;
+      if(!navigator.mediaDevices?.getUserMedia){showToast('Calls need camera/microphone permission on HTTPS.',true);return;}
+      const peer=state.active.peer;
+      try{
+        const stream=await navigator.mediaDevices.getUserMedia({audio:true,video:kind==='video'});
+        state.call={id:crypto.randomUUID(),peerId:peer.id,kind,stream,pc:null,initiator:true,remoteDescription:false};
+        showCallScreen(kind,peer.display_name||'Contact');$('localCallVideo').srcObject=stream;
+        const pc=attachCallPeer(state.call);stream.getTracks().forEach(track=>pc.addTrack(track,stream));
+        const offer=await pc.createOffer();await pc.setLocalDescription(offer);
+        await sendCallSignal('offer',{...pc.localDescription.toJSON(),kind});
+      }catch(error){showToast('Could not start call: '+(error.message||'Check permissions and try again.'),true);await endCall(false);}
+    }
+    async function acceptIncomingCall(signal){
+      const peer=state.active?.peer;if(!peer)return;
+      try{
+        const kind=signal.payload?.kind==='video'?'video':'audio';
+        const stream=await navigator.mediaDevices.getUserMedia({audio:true,video:kind==='video'});
+        state.call={id:signal.call_id,peerId:signal.from_user,kind,stream,pc:null,initiator:false,remoteDescription:false};
+        showCallScreen(kind,peer.display_name||'Contact');$('localCallVideo').srcObject=stream;
+        const pc=attachCallPeer(state.call);stream.getTracks().forEach(track=>pc.addTrack(track,stream));
+        await pc.setRemoteDescription(new RTCSessionDescription({type:signal.payload.type,sdp:signal.payload.sdp}));
+        state.call.remoteDescription=true;
+        const queued=state.callIceQueue.splice(0);for(const ice of queued)await pc.addIceCandidate(new RTCIceCandidate(ice));
+        const answer=await pc.createAnswer();await pc.setLocalDescription(answer);await sendCallSignal('answer',pc.localDescription.toJSON());
+        await db.from('chat_call_signals').delete().eq('id',signal.id);
+      }catch(error){showToast('Could not answer call: '+error.message,true);await endCall(false);}
+    }
+    async function handleCallSignal(signal){
+      if(!signal||signal.from_user===state.user.id)return;
+      if(signal.event==='offer'&&signal.to_user===state.user.id){
+        if(state.call)return;
+        if(state.active?.id!==signal.conversation_id)return;
+        const name=state.active.peer?.display_name||'Your contact';
+        if(window.confirm(name+' is calling. Accept the '+(signal.payload?.kind==='video'?'video':'voice')+' call?'))await acceptIncomingCall(signal);
+        else await db.from('chat_call_signals').insert({conversation_id:signal.conversation_id,call_id:signal.call_id,from_user:state.user.id,to_user:signal.from_user,event:'reject',payload:null});
+        return;
+      }
+      if(!state.call||signal.call_id!==state.call.id)return;
+      if(signal.event==='answer'&&state.call.initiator){await state.call.pc.setRemoteDescription(new RTCSessionDescription(signal.payload));state.call.remoteDescription=true;const queued=state.callIceQueue.splice(0);for(const ice of queued)await state.call.pc.addIceCandidate(new RTCIceCandidate(ice));}
+      else if(signal.event==='ice'){if(state.call.remoteDescription)await state.call.pc.addIceCandidate(new RTCIceCandidate(signal.payload));else state.callIceQueue.push(signal.payload);}
+      else if(['end','cancel','reject','busy'].includes(signal.event)){showToast(signal.event==='reject'?'Call declined.':signal.event==='busy'?'Contact is busy.':'Call ended.');await endCall(false);}
+    }
+    async function endCall(notifyPeer){
+      const call=state.call;if(!call)return;
+      if(notifyPeer){try{await sendCallSignal('end',null);}catch{}}
+      state.call=null;state.callIceQueue=[];
+      try{call.pc?.close();}catch{}call.stream?.getTracks().forEach(track=>track.stop());
+      $('modalRoot').innerHTML='';
+    }
     async function setupGlobalPresence(){
       if(!state.user||state.presenceChannel)return;
       state.presenceChannel=db.channel('chatspace-presence',{config:{presence:{key:state.user.id}}})
