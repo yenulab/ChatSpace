@@ -794,7 +794,7 @@
             ?{group_id:id,sender_id:state.user.id,body:m.body||attachmentName||'Forwarded attachment',message_type:messageType,attachment_path:attachmentPath,attachment_name:attachmentName}
             :{conversation_id:id,sender_id:state.user.id,body:m.body||attachmentName||'Forwarded attachment',message_type:messageType,attachment_path:attachmentPath,attachment_name:attachmentName};
           const {error}=await db.from(kind==='group'?'group_messages':'direct_messages').insert(row);
-          if(error)throw error;
+          if(error){if(attachmentPath)await db.storage.from('chat-media').remove([attachmentPath]);throw error;}
           closeModal();showToast('Message forwarded.');
         }catch(error){showToast(error.message||'Could not forward this message.',true);btn.disabled=false;btn.textContent='Try again';}
       });
