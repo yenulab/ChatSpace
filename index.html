@@ -372,7 +372,20 @@
           if(error)throw error;if(data?.error)throw new Error(data.error);
           $('requestAccessStatus').className='status good';$('requestAccessStatus').textContent=data?.message||'Request submitted. Wait for owner approval.';
           $('submitAccessRequest').classList.add('hidden');
-        }catch(err){$('requestAccessStatus').className='status error';$('requestAccessStatus').textContent=err.message||'Could not submit your request.';button.disabled=false;button.textContent='Try again ↗';}
+        }catch(err){
+          let message=err?.message||'Could not submit your request.';
+          try{
+            const response=err?.context;
+            if(response&&typeof response.clone==='function'){
+              const payload=await response.clone().json();
+              if(payload?.error)message=payload.error;
+              else if(payload?.message)message=payload.message;
+            }
+          }catch(_){}
+          $('requestAccessStatus').className='status error';
+          $('requestAccessStatus').textContent=message;
+          button.disabled=false;button.textContent='Try again ↗';
+        }
       });
     }
 
