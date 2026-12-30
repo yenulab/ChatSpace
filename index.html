@@ -669,8 +669,6 @@
         <div class="modal-head"><div><span class="eyebrow">OWNER WORKSPACE</span><h2 style="margin-top:4px">Manage accounts</h2></div><button class="icon-btn" id="closeManageAccounts" aria-label="Close">×</button></div>
         <p class="modal-copy">View every ChatSpace account. Owner accounts are protected. Deleting a member permanently removes their login.</p>
         <div class="field"><label for="accountSearch">SEARCH ACCOUNTS</label><input id="accountSearch" placeholder="Search by name or username…"></div>
-        <div class="account-manager-summary"><div><div class="eyebrow">PENDING APPROVALS</div><div class="account-manager-count" id="pendingApprovalCount">—</div></div><span class="small muted" id="pendingApprovalStatus">Loading requests…</span></div>
-        <div class="account-manager-list" id="pendingApprovalList"><div class="account-manager-empty">Loading requests…</div></div>
         <div class="account-manager-summary"><div><div class="eyebrow">REGISTERED ACCOUNTS</div><div class="account-manager-count" id="accountManagerCount">—</div></div><span class="small muted" id="accountManagerStatus">Loading accounts…</span></div>
         <div class="account-manager-list" id="accountManagerList"><div class="account-manager-empty">Loading accounts…</div></div>
       </div></div>`;
@@ -686,8 +684,7 @@
         $('accountManagerList').innerHTML=filtered.length?filtered.map(u=>{
           const isSelf=u.id===state.user.id,isOwner=u.role==='owner';
           const created=u.created_at?new Date(u.created_at).toLocaleDateString([], {day:'numeric',month:'short',year:'numeric'}):'Unknown date';
-          const approval=u.approval_status||'approved';
-          return `<div class="account-manager-row">${avatarMarkup({display_name:u.display_name})}<div class="account-manager-meta"><strong>${escapeHTML(u.display_name)}</strong><small>@${escapeHTML(u.username||'no-username')} · Joined ${escapeHTML(created)}</small></div><span class="account-manager-role">${escapeHTML(approval==='pending'?'Pending':approval==='rejected'?'Rejected':u.role)}</span>${isSelf?'<span class="tiny muted">You</span>':isOwner?'<span class="tiny muted">Protected</span>':`<button class="btn" type="button" data-reset-account="${escapeHTML(u.id)}">Reset password</button><button class="btn danger" type="button" data-delete-account="${escapeHTML(u.id)}">Delete</button>`}</div>`;
+          return `<div class="account-manager-row">${avatarMarkup({display_name:u.display_name})}<div class="account-manager-meta"><strong>${escapeHTML(u.display_name)}</strong><small>@${escapeHTML(u.username||'no-username')} · Joined ${escapeHTML(created)}</small></div><span class="account-manager-role">${escapeHTML(u.role||'member')}</span>${isSelf?'<span class="tiny muted">You</span>':isOwner?'<span class="tiny muted">Protected</span>':`<button class="btn" type="button" data-reset-account="${escapeHTML(u.id)}">Reset password</button><button class="btn danger" type="button" data-delete-account="${escapeHTML(u.id)}">Delete</button>`}</div>`;
         }).join(''):'<div class="account-manager-empty">No accounts match that search.</div>';
         $('accountManagerList').querySelectorAll('[data-reset-account]').forEach(button=>button.addEventListener('click',()=>{const target=users.find(u=>u.id===button.dataset.resetAccount);if(target)showResetAccountConfirmation(target);}));
         $('accountManagerList').querySelectorAll('[data-delete-account]').forEach(button=>button.addEventListener('click',()=>{
@@ -696,31 +693,6 @@
         }));
       };
       $('accountSearch').addEventListener('input',render);
-      const loadPendingApprovals=async()=>{
-        $('pendingApprovalStatus').textContent='Loading…';
-        try{
-          const {data,error}=await db.functions.invoke('admin-manage-accounts',{body:{action:'list_requests'}});
-          if(error)throw error;if(data?.error)throw new Error(data.error);
-          const requests=Array.isArray(data?.requests)?data.requests:[];
-          $('pendingApprovalCount').textContent=String(requests.length);
-          $('pendingApprovalStatus').textContent=requests.length?'Waiting for your review':'All caught up';
-          $('pendingApprovalList').innerHTML=requests.length?requests.map(r=>`<div class="account-manager-row"><div class="account-manager-meta"><strong>${escapeHTML(r.display_name)}</strong><small>@${escapeHTML(r.username)} · ${escapeHTML(r.group_name)} · ${escapeHTML(new Date(r.requested_at).toLocaleString())}</small></div><button class="btn primary" type="button" data-approve-request="${escapeHTML(r.id)}">Approve</button><button class="btn danger" type="button" data-reject-request="${escapeHTML(r.id)}">Reject</button></div>`).join(''):'<div class="account-manager-empty">No pending approval requests.</div>';
-          $('pendingApprovalList').querySelectorAll('[data-approve-request]').forEach(b=>b.addEventListener('click',()=>reviewAccessRequest(b.dataset.approveRequest,'approve')));
-          $('pendingApprovalList').querySelectorAll('[data-reject-request]').forEach(b=>b.addEventListener('click',()=>reviewAccessRequest(b.dataset.rejectRequest,'reject')));
-        }catch(err){$('pendingApprovalStatus').textContent='Could not load';$('pendingApprovalList').innerHTML='<div class="account-manager-empty">Could not load requests. Close and reopen this panel.</div>';}
-      };
-      const reviewAccessRequest=async(requestId,decision)=>{
-        const label=decision==='approve'?'Approve this person and let them sign in?':'Reject this access request?';
-        if(!confirm(label))return;
-        try{
-          const {data,error}=await db.functions.invoke('admin-manage-accounts',{body:{action:'review_request',request_id:requestId,decision}});
-          if(error)throw error;if(data?.error)throw new Error(data.error);
-          showToast(decision==='approve'?'Member approved and added to the group.':'Request rejected.');
-          await loadPendingApprovals();const refresh=await db.functions.invoke('admin-manage-accounts',{body:{action:'list'}});
-          if(!refresh.error&&!refresh.data?.error){users=Array.isArray(refresh.data?.users)?refresh.data.users:[];render();}
-        }catch(err){showToast(err.message||'Could not review request.',true);}
-      };
-      loadPendingApprovals();
       try{
         const {data,error}=await db.functions.invoke('admin-manage-accounts',{body:{action:'list'}});
         if(error)throw error;if(data?.error)throw new Error(data.error);
