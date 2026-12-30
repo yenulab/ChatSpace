@@ -275,11 +275,11 @@
 #appFrame.owner-mode .app-body{grid-template-columns:clamp(270px,30vw,350px) minmax(0,1fr)}
 #appFrame.owner-mode .right-panel{display:none}
 /* Floating quick-add menu */
-.quick-add-fab{position:fixed;right:26px;bottom:26px;z-index:80;width:58px;height:58px;border:0;border-radius:50%;background:linear-gradient(145deg,#19b88b,#087c68);color:#fff;font-size:31px;line-height:1;box-shadow:0 12px 32px rgba(0,0,0,.32);cursor:pointer;display:grid;place-items:center;transition:transform .18s,box-shadow .18s}
+.quick-add-fab{position:fixed;left:26px;bottom:26px;z-index:80;width:58px;height:58px;border:0;border-radius:50%;background:linear-gradient(145deg,#19b88b,#087c68);color:#fff;font-size:31px;line-height:1;box-shadow:0 12px 32px rgba(0,0,0,.32);cursor:pointer;display:grid;place-items:center;transition:transform .18s,box-shadow .18s}
 .quick-add-fab:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(0,0,0,.38)}
 .quick-add-menu{max-width:410px}
 .quick-add-menu .people-action{margin-top:10px}
-@media(max-width:760px){.quick-add-fab{right:17px;bottom:18px;width:54px;height:54px}}
+@media(max-width:760px){.quick-add-fab{left:17px;bottom:18px;width:54px;height:54px}}
 /* Admins keep the same everyday tools as members. Only the extra
    admin controls are added; don't hide People, contact actions,
    group creation, notifications, or conversation filters. */
