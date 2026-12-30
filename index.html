@@ -780,6 +780,7 @@
       state.channel=db.channel('chat-'+item.kind+'-'+item.id,{config:{broadcast:{self:false},presence:{key:state.user.id}}})
         .on('postgres_changes',{event:'*',schema:'public',table:item.kind==='group'?'group_messages':'direct_messages',filter:(item.kind==='group'?'group_id':'conversation_id')+'=eq.'+item.id},()=>item.kind==='group'?loadGroupMessages():loadDirectMessagesForActive())
         .on('postgres_changes',{event:'*',schema:'public',table:item.kind==='group'?'group_message_reactions':'direct_message_reactions'},()=>item.kind==='group'?loadGroupReactions():loadDirectReactions())
+        .on('postgres_changes',{event:'*',schema:'public',table:'chat_poll_votes'},()=>{if(state.active?.id===item.id)renderMessages();})
         .on('broadcast',{event:'typing'},({payload})=>{if(payload?.user_id!==state.user.id){$('typingLine').textContent=(payload?.name||'Someone')+' is typing…';clearTimeout(state.typingTimer);state.typingTimer=setTimeout(()=>$('typingLine').textContent='',2200);}})
         .on('postgres_changes',{event:'UPDATE',schema:'public',table:'direct_conversation_members',filter:'conversation_id=eq.'+item.id},()=>{if(item.kind==='dm')refreshPeerReadState();})
         .on('postgres_changes',{event:'UPDATE',schema:'public',table:'group_members',filter:'group_id=eq.'+item.id},async()=>{if(item.kind==='group'){await loadMembers();await renderMessages();}})
