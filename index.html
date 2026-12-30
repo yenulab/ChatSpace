@@ -174,6 +174,17 @@
 /* WhatsApp-inspired dark workspace polish */
 :root{color-scheme:dark;--page:#0b141a;--shell:#111b21;--side:#111b21;--line:#26343b;--text:#e9edef;--muted:#86969d;--subtle:#202c33;--green:#00a884;--green2:#00a884;--mint:#123b32;--out:#005c4b;--in:#202c33;--shadow:0 22px 70px rgba(0,0,0,.38)}
 [data-theme="dark"]{--page:#0b141a;--shell:#111b21;--side:#111b21;--line:#26343b;--text:#e9edef;--muted:#86969d;--subtle:#202c33;--green:#00a884;--green2:#00a884;--mint:#123b32;--out:#005c4b;--in:#202c33;--shadow:0 22px 70px rgba(0,0,0,.38)}
+[data-theme="light"]{color-scheme:light;--page:#edf2f0;--shell:#fff;--side:#fbfdfc;--line:#e6ece9;--text:#172522;--muted:#778681;--subtle:#f2f6f4;--green:#0f8b70;--green2:#0a715d;--mint:#e5f5ef;--out:#d9f7e9;--in:#fff;--shadow:0 24px 80px rgba(20,50,42,.12)}
+[data-theme="light"] .topbar,[data-theme="light"] .chat-header,[data-theme="light"] .composer-wrap{background:var(--shell);border-color:var(--line)}
+[data-theme="light"] .messages{background-color:var(--page)}
+[data-theme="light"] .conversation-item.active{background:var(--mint)}
+[data-theme="light"] .conversation-item:hover{background:var(--subtle)}
+[data-theme="light"] .bubble{background:var(--in);color:var(--text)}
+[data-theme="light"] .mine .bubble{background:var(--out)}
+[data-theme="light"] .composer{background:var(--subtle)}
+[data-theme="light"] .right-panel,[data-theme="light"] .sidebar{background:var(--side)}
+[data-theme="light"] .details-card{background:var(--shell);border-color:var(--line)}
+[data-theme="light"] .field input,[data-theme="light"] .field textarea,[data-theme="light"] .search-input{background:var(--subtle);border-color:var(--line)}
 #appScreen{padding:0}.app-frame{width:100%;height:100vh;min-height:560px;border:0;border-radius:0;box-shadow:none;background:var(--shell)}
 .topbar{height:64px;background:#202c33;border-bottom-color:#2a3942;padding:0 18px}.topbar .brand-mark{border-radius:50%;width:36px;height:36px}.workspace-tag{background:#173c35;color:#5ed9b6}
 .app-body{grid-template-columns:clamp(290px,28vw,390px) minmax(0,1fr) 280px}.sidebar{background:#111b21}.sidebar-head{padding:17px 16px 12px}.conversation-list{padding:2px 8px 12px}.conversation-item{border-radius:12px;padding:11px 10px;margin:1px 0;border-bottom:1px solid rgba(134,150,157,.10)}.conversation-item.active{background:#2a3942;border-color:transparent}.conversation-item:hover{background:#202c33}
