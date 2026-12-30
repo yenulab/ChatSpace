@@ -909,6 +909,7 @@
           }
         });
     }
+    async function applyCallIceRows(callId,pc){const {data}=await db.from('chat_call_signals').select('payload').eq('call_id',callId).eq('event','ice').neq('from_user',state.user.id);for(const row of data||[])if(row.payload)try{await pc.addIceCandidate(new RTCIceCandidate(row.payload));}catch{}}
     async function sendCallSignal(event,payload=null){
       const call=state.call;if(!call||!state.active)return;
       const {error}=await db.from('chat_call_signals').insert({conversation_id:state.active.id,call_id:call.id,from_user:state.user.id,to_user:call.peerId,event,payload,expires_at:new Date(Date.now()+10*60*1000).toISOString()});
@@ -952,8 +953,7 @@
         showCallScreen(kind,peer.display_name||'Contact');$('localCallVideo').srcObject=stream;
         const pc=attachCallPeer(state.call);stream.getTracks().forEach(track=>pc.addTrack(track,stream));
         await pc.setRemoteDescription(new RTCSessionDescription({type:signal.payload.type,sdp:signal.payload.sdp}));
-        state.call.remoteDescription=true;
-        const queued=state.callIceQueue.splice(0);for(const ice of queued)await pc.addIceCandidate(new RTCIceCandidate(ice));
+        state.call.remoteDescription=true;state.callIceQueue=[];await applyCallIceRows(signal.call_id,pc);
         const answer=await pc.createAnswer();await pc.setLocalDescription(answer);await sendCallSignal('answer',pc.localDescription.toJSON());
         await db.from('chat_call_signals').delete().eq('id',signal.id);
       }catch(error){showToast('Could not answer call: '+error.message,true);await endCall(false);}
@@ -969,7 +969,7 @@
         return;
       }
       if(!state.call||signal.call_id!==state.call.id)return;
-      if(signal.event==='answer'&&state.call.initiator){await state.call.pc.setRemoteDescription(new RTCSessionDescription(signal.payload));state.call.remoteDescription=true;const queued=state.callIceQueue.splice(0);for(const ice of queued)await state.call.pc.addIceCandidate(new RTCIceCandidate(ice));}
+      if(signal.event==='answer'&&state.call.initiator){await state.call.pc.setRemoteDescription(new RTCSessionDescription(signal.payload));state.call.remoteDescription=true;state.callIceQueue=[];await applyCallIceRows(signal.call_id,state.call.pc);}
       else if(signal.event==='ice'){if(state.call.remoteDescription)await state.call.pc.addIceCandidate(new RTCIceCandidate(signal.payload));else state.callIceQueue.push(signal.payload);}
       else if(['end','cancel','reject','busy'].includes(signal.event)){showToast(signal.event==='reject'?'Call declined.':signal.event==='busy'?'Contact is busy.':'Call ended.');await endCall(false);}
     }
