@@ -23,6 +23,20 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Validate app scripts and manifest
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import json, re
+          html = Path("index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r'<script type="module">([\\s\\S]*?)</script>', html)
+          if len(scripts) != 1:
+              raise SystemExit(f"Expected exactly one app module script, found {len(scripts)}")
+          Path("/tmp/chatspace-module.mjs").write_text(scripts[0], encoding="utf-8")
+          json.loads(Path("manifest.webmanifest").read_text(encoding="utf-8"))
+          PY
+          node --check /tmp/chatspace-module.mjs
+          node --check sw.js
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
