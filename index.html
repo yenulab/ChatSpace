@@ -355,6 +355,63 @@
 .details-card{background:var(--shell);color:var(--text);border-color:var(--line)}
 .filter-tabs button.active{background:var(--mint);color:var(--green)}.workspace-tag{background:var(--mint);color:var(--green)}
 
+
+/* ChatSpace visual polish: calm surfaces, clear hierarchy, consistent controls */
+:root{--radius:18px}
+.btn,.icon-btn,.search-input,.field input,.field textarea{transition:background .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+.btn{min-height:38px;border-radius:12px;padding:9px 13px;font-size:12px}
+.btn:focus-visible,.icon-btn:focus-visible,.tool-btn:focus-visible,.quick-add-fab:focus-visible{outline:3px solid color-mix(in srgb,var(--green) 35%,transparent);outline-offset:2px}
+.icon-btn{border-radius:13px;flex:none}
+.topbar{position:relative;z-index:4;box-shadow:0 1px 0 color-mix(in srgb,var(--line) 70%,transparent)}
+.topbar .brand{gap:9px}.topbar .brand-mark{box-shadow:0 6px 18px rgba(10,140,110,.18)}
+.topbar-right{min-width:0;flex-wrap:nowrap}.topbar-right>.btn{flex:none}
+.sidebar{background:var(--side)}.sidebar-head{padding-bottom:15px}.sidebar-user{padding:4px 2px 14px}
+.search-input{height:42px;border-radius:13px}
+.filter-tabs{gap:4px;align-items:center}.filter-tabs button{padding:8px 11px;border-radius:10px}
+.filter-tabs button.active{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--green) 13%,transparent)}
+.conversation-item{padding:11px;border-radius:14px;transition:background .16s ease,border-color .16s ease,transform .16s ease}
+.conversation-item:active{transform:scale(.99)}.conversation-item.active{box-shadow:inset 3px 0 0 var(--green)}
+.conv-top strong{font-size:12px;font-weight:800}
+.chat-header{padding-inline:clamp(13px,2vw,24px)}.chat-person-meta h2{font-size:15px}
+.messages{padding-top:clamp(18px,2.5vw,30px);padding-bottom:28px}
+.bubble{font-size:13px;line-height:1.58;padding:10px 13px;border-radius:6px 16px 16px 16px}
+.mine .bubble{border-radius:16px 6px 16px 16px}
+.composer-wrap{padding:12px clamp(12px,2vw,22px) 15px}.composer{border-radius:18px;padding:6px 8px}
+.composer textarea{font-size:13px;line-height:1.5}.send-btn{box-shadow:0 5px 14px rgba(0,140,105,.18)}
+.right-panel{padding:22px 17px}.details-card{border-radius:18px;padding:17px;box-shadow:0 8px 24px rgba(0,0,0,.035)}
+.modal{border-radius:24px;padding:clamp(19px,3vw,27px)}.modal-head h2{font-size:20px;letter-spacing:-.035em}
+.person-picker{border-radius:14px;background:var(--shell);transition:border-color .16s ease,background .16s ease}
+.person-picker:hover{border-color:color-mix(in srgb,var(--green) 35%,var(--line));background:var(--subtle)}
+.welcome-card{border-radius:25px;box-shadow:0 18px 50px rgba(20,50,42,.07)}
+.quick-add-fab{box-shadow:0 12px 28px rgba(0,95,74,.28)}
+/* Admin workspace: distinct, organised management actions */
+#appFrame.owner-mode .topbar{background:linear-gradient(100deg,var(--shell),color-mix(in srgb,var(--mint) 38%,var(--shell)));border-bottom-color:color-mix(in srgb,var(--green) 20%,var(--line))}
+#appFrame.owner-mode .workspace-tag{background:var(--mint);color:var(--green);border:1px solid color-mix(in srgb,var(--green) 20%,transparent);letter-spacing:.09em}
+#appFrame.owner-mode .topbar-right{gap:6px}
+#appFrame.owner-mode #adminRecommendationsBtn,#appFrame.owner-mode #adminReportsBtn,#appFrame.owner-mode #adminCreateBtn,#appFrame.owner-mode #adminManageBtn{background:var(--subtle);border-color:color-mix(in srgb,var(--green) 23%,var(--line));color:var(--text);font-weight:800}
+#appFrame.owner-mode #adminReportsBtn,#appFrame.owner-mode #adminRecommendationsBtn{background:var(--mint);color:var(--green)}
+#appFrame.owner-mode #adminCreateBtn{background:var(--green);color:#fff;border-color:var(--green)}
+#appFrame.owner-mode #adminManageBtn:hover,#appFrame.owner-mode #adminReportsBtn:hover,#appFrame.owner-mode #adminRecommendationsBtn:hover,#appFrame.owner-mode #adminCreateBtn:hover{transform:translateY(-1px);box-shadow:0 5px 15px rgba(0,120,90,.12)}
+#appFrame.owner-mode .sidebar{border-right-color:color-mix(in srgb,var(--green) 16%,var(--line))}
+#appFrame.owner-mode .sidebar-head{background:linear-gradient(180deg,color-mix(in srgb,var(--mint) 22%,var(--side)),var(--side))}
+@media(max-width:1050px){
+ .topbar{padding-inline:13px}.topbar-right{gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+ .topbar-right::-webkit-scrollbar{display:none}.topbar-right>.btn{padding:8px 10px;font-size:11px}.workspace-tag{display:none}
+}
+@media(max-width:760px){
+ .topbar{padding-inline:10px;gap:8px}.topbar-left{flex:0 0 auto}.topbar .brand{font-size:16px;gap:7px}
+ .topbar .brand-mark{width:33px;height:33px}.topbar-right{flex:1;justify-content:flex-end;max-width:calc(100vw - 145px);gap:5px}
+ .topbar-right>.btn{min-height:35px;padding:7px 9px;font-size:10px;border-radius:10px}
+ .topbar-right .icon-btn{width:35px;height:35px}#appFrame.owner-mode .topbar-right{max-width:calc(100vw - 145px)}
+ .sidebar-head{padding:13px 13px 10px}.conversation-list{padding-inline:8px}.chat-header{padding-inline:11px}
+ .messages{padding:15px 11px 22px}.message-row{max-width:91%}
+ .composer-wrap{padding:8px 9px calc(10px + env(safe-area-inset-bottom))}
+ .right-panel{padding:15px}.modal-backdrop{padding:10px;align-items:end}
+ .modal{width:100%;max-height:88dvh;border-radius:22px 22px 14px 14px}
+ .filter-tabs{overflow-x:auto;scrollbar-width:none}.filter-tabs::-webkit-scrollbar{display:none}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
 </style>
 </head>
 <body>
