@@ -921,8 +921,26 @@
       $('endCallBtn').onclick=()=>endCall(true);
       if(kind==='audio')$('toggleCallCamera').classList.add('hidden');
     }
-    function attachCallPeer(call){
-      const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]});
+    let callIceCache=null;
+    const FALLBACK_ICE_SERVERS=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}];
+    async function getCallIceServers(showFallbackNotice=false){
+      if(callIceCache&&callIceCache.expiresAt>Date.now()+10*60*1000)return callIceCache.servers;
+      try{
+        const {data,error}=await db.functions.invoke('chatspace-turn-manager',{body:{action:'issue',region:'asia'}});
+        if(error)throw error;
+        if(!data?.success||!Array.isArray(data.iceServers)||!data.iceServers.some(server=>String(server?.urls||'').startsWith('turn')))throw new Error(data?.error||'TURN provider returned no relay servers.');
+        const lifetime=Math.max(60,Number(data.expiresInSeconds)||14400);
+        callIceCache={servers:data.iceServers,expiresAt:Date.now()+(lifetime-600)*1000};
+        return callIceCache.servers;
+      }catch(error){
+        console.warn('ChatSpace TURN unavailable; using STUN fallback.',error);
+        if(showFallbackNotice)showToast('Relay calling is not configured yet. Trying a direct connection instead.',true);
+        return FALLBACK_ICE_SERVERS;
+      }
+    }
+    function warmCallIceServers(){if(state.user)getCallIceServers(false).catch(()=>{});}
+    function attachCallPeer(call,iceServers=FALLBACK_ICE_SERVERS){
+      const pc=new RTCPeerConnection({iceServers});
       call.pc=pc;
       pc.onicecandidate=event=>{if(event.candidate)sendCallSignal('ice',event.candidate.toJSON()).catch(e=>showToast('Call network signal failed: '+e.message,true));};
       pc.ontrack=event=>{const video=$('remoteCallVideo');if(video)video.srcObject=event.streams[0];};
@@ -934,10 +952,11 @@
       if(!navigator.mediaDevices?.getUserMedia){showToast('Calls need camera/microphone permission on HTTPS.',true);return;}
       const peer=state.active.peer;
       try{
+        const iceServers=await getCallIceServers(true);
         const stream=await navigator.mediaDevices.getUserMedia({audio:true,video:kind==='video'});
         state.call={id:crypto.randomUUID(),peerId:peer.id,kind,stream,pc:null,initiator:true,remoteDescription:false};
         showCallScreen(kind,peer.display_name||'Contact');$('localCallVideo').srcObject=stream;
-        const pc=attachCallPeer(state.call);stream.getTracks().forEach(track=>pc.addTrack(track,stream));
+        const pc=attachCallPeer(state.call,iceServers);stream.getTracks().forEach(track=>pc.addTrack(track,stream));
         const offer=await pc.createOffer();await pc.setLocalDescription(offer);
         await sendCallSignal('offer',{...pc.localDescription.toJSON(),kind});
       }catch(error){showToast('Could not start call: '+(error.message||'Check permissions and try again.'),true);await endCall(false);}
@@ -946,10 +965,11 @@
       const peer=state.active?.peer;if(!peer)return;
       try{
         const kind=signal.payload?.kind==='video'?'video':'audio';
+        const iceServers=await getCallIceServers(true);
         const stream=await navigator.mediaDevices.getUserMedia({audio:true,video:kind==='video'});
         state.call={id:signal.call_id,peerId:signal.from_user,kind,stream,pc:null,initiator:false,remoteDescription:false};
         showCallScreen(kind,peer.display_name||'Contact');$('localCallVideo').srcObject=stream;
-        const pc=attachCallPeer(state.call);stream.getTracks().forEach(track=>pc.addTrack(track,stream));
+        const pc=attachCallPeer(state.call,iceServers);stream.getTracks().forEach(track=>pc.addTrack(track,stream));
         await pc.setRemoteDescription(new RTCSessionDescription({type:signal.payload.type,sdp:signal.payload.sdp}));
         state.call.remoteDescription=true;state.callIceQueue=[];await applyCallIceRows(signal.call_id,pc);
         const answer=await pc.createAnswer();await pc.setLocalDescription(answer);await sendCallSignal('answer',pc.localDescription.toJSON());
