@@ -226,7 +226,13 @@
 .updates-empty{grid-column:1/-1;text-align:center;padding:44px 20px;border:1px dashed var(--line);border-radius:18px;color:var(--muted);font-size:12px;background:var(--shell)}
 @media(max-width:760px){.updates-view{padding:20px 14px calc(28px + env(safe-area-inset-bottom))}.updates-heading{align-items:flex-start}.updates-heading h1{font-size:32px}.status-composer{padding:15px}.status-compose-bottom{flex-wrap:wrap}.status-compose-bottom select{margin-right:auto}.status-compose-bottom .btn{width:100%}.updates-list{grid-template-columns:1fr}}
 
-  </style>
+  
+    .messages[data-wallpaper="ocean"]{background-color:color-mix(in srgb,var(--page) 76%,#38bdf8 24%);background-image:radial-gradient(color-mix(in srgb,#0284c7 22%,transparent) .8px,transparent .8px),linear-gradient(135deg,color-mix(in srgb,var(--page) 95%,#38bdf8 5%),color-mix(in srgb,var(--page) 78%,#38bdf8 22%));background-size:22px 22px,cover}
+    .messages[data-wallpaper="forest"]{background-color:color-mix(in srgb,var(--page) 76%,#34d399 24%);background-image:radial-gradient(color-mix(in srgb,#059669 22%,transparent) .8px,transparent .8px),linear-gradient(135deg,color-mix(in srgb,var(--page) 95%,#34d399 5%),color-mix(in srgb,var(--page) 78%,#34d399 22%));background-size:22px 22px,cover}
+    .messages[data-wallpaper="sunset"]{background-color:color-mix(in srgb,var(--page) 78%,#fb923c 22%);background-image:radial-gradient(color-mix(in srgb,#ea580c 20%,transparent) .8px,transparent .8px),linear-gradient(135deg,color-mix(in srgb,var(--page) 96%,#fb923c 4%),color-mix(in srgb,var(--page) 80%,#fb923c 20%));background-size:22px 22px,cover}
+    .messages[data-wallpaper="lavender"]{background-color:color-mix(in srgb,var(--page) 77%,#a78bfa 23%);background-image:radial-gradient(color-mix(in srgb,#7c3aed 20%,transparent) .8px,transparent .8px),linear-gradient(135deg,color-mix(in srgb,var(--page) 96%,#a78bfa 4%),color-mix(in srgb,var(--page) 79%,#a78bfa 21%));background-size:22px 22px,cover}
+    .messages[data-wallpaper="midnight"]{background-color:color-mix(in srgb,var(--page) 70%,#334155 30%);background-image:radial-gradient(color-mix(in srgb,#64748b 24%,transparent) .8px,transparent .8px),linear-gradient(135deg,color-mix(in srgb,var(--page) 90%,#334155 10%),color-mix(in srgb,var(--page) 70%,#334155 30%));background-size:22px 22px,cover}
+</style>
 </head>
 <body>
   <section id="authScreen">
@@ -646,9 +652,10 @@
       state.dms=(conversations||[]).map(c=>{const peerId=c.user_low===state.user.id?c.user_high:c.user_low;return {...c,peerId,peer:profileMap.get(peerId)||{display_name:'Chat member',username:'member'},lastReadAt:readMap.get(c.id),lastMessage:latest.get(c.id)||null};}).sort((a,b)=>new Date(b.lastMessage?.created_at||b.created_at)-new Date(a.lastMessage?.created_at||a.created_at));
     }
 
-    async function loadChatPreferences(){const [{data,error},{data:bookmarks,bError}]=await Promise.all([db.from("chat_preferences").select("chat_kind,chat_id,is_pinned,is_archived,is_muted").eq("user_id",state.user.id),db.from("message_bookmarks").select("message_kind,message_id").eq("user_id",state.user.id)]);if(error){showToast("Could not load chat settings: "+error.message,true);return;}if(bError){showToast("Could not load starred messages: "+bError.message,true);return;}state.preferences=data||[];state.bookmarks=bookmarks||[];}
-    function getChatPreference(kind,id){return state.preferences.find(p=>p.chat_kind===kind&&p.chat_id===id)||{is_pinned:false,is_archived:false,is_muted:false};}
-    async function saveChatPreference(patch){const kind=state.active.kind,id=state.active.id,current=getChatPreference(kind,id);const next={user_id:state.user.id,chat_kind:kind,chat_id:id,...current,...patch,updated_at:new Date().toISOString()};const {error}=await db.from("chat_preferences").upsert(next,{onConflict:"user_id,chat_kind,chat_id"});if(error){showToast("Could not save chat settings: "+error.message,true);return false;}state.preferences=state.preferences.filter(p=>!(p.chat_kind===kind&&p.chat_id===id)).concat(next);renderSidebar();return true;}
+    async function loadChatPreferences(){const [{data,error},{data:bookmarks,bError}]=await Promise.all([db.from("chat_preferences").select("chat_kind,chat_id,is_pinned,is_archived,is_muted,wallpaper_key").eq("user_id",state.user.id),db.from("message_bookmarks").select("message_kind,message_id").eq("user_id",state.user.id)]);if(error){showToast("Could not load chat settings: "+error.message,true);return;}if(bError){showToast("Could not load starred messages: "+bError.message,true);return;}state.preferences=data||[];state.bookmarks=bookmarks||[];}
+    function getChatPreference(kind,id){return state.preferences.find(p=>p.chat_kind===kind&&p.chat_id===id)||{is_pinned:false,is_archived:false,is_muted:false,wallpaper_key:'default'};}
+    function applyChatWallpaper(){const p=state.active?getChatPreference(state.active.kind,state.active.id):null;$('messages').dataset.wallpaper=p?.wallpaper_key||'default';}
+    async function saveChatPreference(patch){const kind=state.active.kind,id=state.active.id,current=getChatPreference(kind,id);const next={user_id:state.user.id,chat_kind:kind,chat_id:id,...current,...patch,updated_at:new Date().toISOString()};const {error}=await db.from("chat_preferences").upsert(next,{onConflict:"user_id,chat_kind,chat_id"});if(error){showToast("Could not save chat settings: "+error.message,true);return false;}state.preferences=state.preferences.filter(p=>!(p.chat_kind===kind&&p.chat_id===id)).concat(next);renderSidebar();applyChatWallpaper();return true;}
     async function renderSidebar(){
       const query=$('conversationSearch').value.trim().toLowerCase();let items=[];
       if(state.filter!=='direct')items.push(...state.groups.map(g=>({kind:'group',id:g.id,title:g.name,subtitle:'Group · '+(g.myRole==='owner'?'Owner':g.myRole),date:g.created_at,raw:g})));
@@ -672,7 +679,7 @@
     async function openConversation(item){
       showChats();
       state.messageSearch='';$('chatSearchBar').classList.add('hidden');$('chatMessageSearch').value='';$('chatSearchCount').textContent='';
-      if(state.channel){await db.removeChannel(state.channel);state.channel=null;}state.active=item;state.replyTo=null;state.signedUrls.clear();$('replyingBar').classList.add('hidden');$('welcomeState').classList.add('hidden');$('chatView').classList.remove('hidden');$('appFrame').classList.add('chat-open');renderSidebar();
+      if(state.channel){await db.removeChannel(state.channel);state.channel=null;}state.active=item;applyChatWallpaper();state.replyTo=null;state.signedUrls.clear();$('replyingBar').classList.add('hidden');$('welcomeState').classList.add('hidden');$('chatView').classList.remove('hidden');$('appFrame').classList.add('chat-open');renderSidebar();
       if(item.kind==='group'){
         $('headerTitle').textContent=item.name;$('headerSubtitle').textContent='Private group · Live conversation';$('chatAvatar').textContent='✦';$('chatAvatar').innerHTML='✦';$('headerActions').innerHTML=`<button class="icon-btn" id="chatSearchToggle" title="Search messages">⌕</button><button class="icon-btn" id="groupCodeBtn" title="Invite code">⌁</button><button class="icon-btn" id="chatOptionsBtn" title="Chat settings">⋯</button><button class="icon-btn" id="detailsBtn" title="Members and details">ⓘ</button>`;
         $('groupCodeBtn').addEventListener('click',()=>rotateGroupCode(item));$('chatOptionsBtn').addEventListener('click',openChatOptions);$('detailsBtn').addEventListener('click',loadDetails);
@@ -731,7 +738,9 @@
     function clearReply(){state.replyTo=null;$('replyingBar').classList.add('hidden');$('replyingText').textContent='';}$('cancelReply').addEventListener('click',clearReply);
     async function openChatOptions(){
       if(!state.active)return;const p=getChatPreference(state.active.kind,state.active.id);
-      $('modalRoot').innerHTML=`<div class="modal-backdrop"><div class="modal"><div class="modal-head"><h2>Chat settings</h2><button class="icon-btn" id="closeChatOptions">×</button></div><p class="modal-copy">These settings apply only to your account.</p><div class="admin-tools"><button class="btn" id="togglePin">${p.is_pinned?'📌 Unpin chat':'📌 Pin chat'}</button><button class="btn" id="toggleArchive">${p.is_archived?'↩ Unarchive chat':'▣ Archive chat'}</button><button class="btn" id="toggleMute">${p.is_muted?'🔔 Unmute notifications':'🔕 Mute notifications'}</button></div></div></div>`;
+      $('modalRoot').innerHTML=`<div class="modal-backdrop"><div class="modal"><div class="modal-head"><h2>Personalise this chat</h2><button class="icon-btn" id="closeChatOptions">×</button></div><p class="modal-copy">These settings are private to your account and follow you when you sign in on another device.</p><div class="field"><label for="chatWallpaper">CHAT WALLPAPER</label><select id="chatWallpaper" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--subtle);color:var(--text)"><option value="default">Classic ChatSpace</option><option value="ocean">Ocean blue</option><option value="forest">Forest green</option><option value="sunset">Sunset</option><option value="lavender">Lavender</option><option value="midnight">Midnight</option></select><small class="muted">Choose a different look for this conversation.</small></div><div class="admin-tools"><button class="btn" id="togglePin">${p.is_pinned?'📌 Unpin chat':'📌 Pin chat'}</button><button class="btn" id="toggleArchive">${p.is_archived?'↩ Unarchive chat':'▣ Archive chat'}</button><button class="btn" id="toggleMute">${p.is_muted?'🔔 Unmute notifications':'🔕 Mute notifications'}</button></div></div></div>`;
+      $('chatWallpaper').value=p.wallpaper_key||'default';
+      $('chatWallpaper').onchange=async()=>{const select=$('chatWallpaper'),previous=p.wallpaper_key||'default';select.disabled=true;const ok=await saveChatPreference({wallpaper_key:select.value});if(ok)showToast('Chat wallpaper updated.');else select.value=previous;select.disabled=false;};
       $('closeChatOptions').onclick=closeModal;
       $('togglePin').onclick=async()=>{if(await saveChatPreference({is_pinned:!p.is_pinned})){closeModal();showToast(p.is_pinned?'Chat unpinned.':'Chat pinned.');}};
       $('toggleArchive').onclick=async()=>{if(await saveChatPreference({is_archived:!p.is_archived})){closeModal();showToast(p.is_archived?'Chat unarchived.':'Chat archived.');}};
@@ -761,12 +770,34 @@
     }
     async function forwardMessage(messageId){
       const m=state.messages.find(x=>x.id===messageId);if(!m)return;
-      if(m.message_type!=='text'||!m.body){showToast('Forwarding text messages is available first. Attachments will be added in a later update.',true);return;}
       const targets=[...state.dms.map(d=>({kind:'dm',id:d.id,title:d.peer.display_name||'Private chat'})),...state.groups.map(g=>({kind:'group',id:g.id,title:g.name}))].filter(x=>!(x.kind===state.active.kind&&x.id===state.active.id));
       if(!targets.length){showToast('No other chats are available to forward to.',true);return;}
-      $('modalRoot').innerHTML=`<div class="modal-backdrop"><div class="modal"><div class="modal-head"><h2>Forward message</h2><button class="icon-btn" id="closeForward">×</button></div><p class="modal-copy">Choose a conversation to send a forwarded copy.</p><div id="forwardTargets">${targets.map(t=>`<div class="person-picker"><div class="person-meta"><strong>${escapeHTML(t.title)}</strong><small>${t.kind==='group'?'Group':'Private chat'}</small></div><button class="btn primary" data-forward-kind="${t.kind}" data-forward-id="${t.id}">Send</button></div>`).join('')}</div></div></div>`;
+      $('modalRoot').innerHTML=`<div class="modal-backdrop"><div class="modal"><div class="modal-head"><h2>Forward message</h2><button class="icon-btn" id="closeForward">×</button></div><p class="modal-copy">Choose a conversation. Text and supported attachments can be forwarded.</p><div id="forwardTargets">${targets.map(t=>`<div class="person-picker"><div class="person-meta"><strong>${escapeHTML(t.title)}</strong><small>${t.kind==='group'?'Group':'Private chat'}</small></div><button class="btn primary" data-forward-kind="${t.kind}" data-forward-id="${t.id}">Send</button></div>`).join('')}</div></div></div>`;
       $('closeForward').onclick=closeModal;
-      $('forwardTargets').querySelectorAll('[data-forward-id]').forEach(btn=>btn.onclick=async()=>{const kind=btn.dataset.forwardKind,id=btn.dataset.forwardId;const row=kind==='group'?{group_id:id,sender_id:state.user.id,body:'↪ Forwarded message:\\n'+m.body,message_type:'text'}:{conversation_id:id,sender_id:state.user.id,body:'↪ Forwarded message:\\n'+m.body,message_type:'text'};const {error}=await db.from(kind==='group'?'group_messages':'direct_messages').insert(row);if(error){showToast(error.message,true);return;}closeModal();showToast('Message forwarded.');});
+      $('forwardTargets').querySelectorAll('[data-forward-id]').forEach(btn=>btn.onclick=async()=>{
+        const kind=btn.dataset.forwardKind,id=btn.dataset.forwardId;btn.disabled=true;btn.textContent='Sending…';
+        try{
+          let attachmentPath=null,attachmentName=m.attachment_name||null,messageType=m.message_type||'text';
+          if(m.attachment_path){
+            const {data:blob,error:downloadError}=await db.storage.from('chat-media').download(m.attachment_path);
+            if(downloadError||!blob)throw downloadError||new Error('Could not download the original attachment.');
+            if(blob.size>8*1024*1024)throw new Error('This attachment is larger than the 8 MB forwarding limit.');
+            const mime=blob.type||(messageType==='image'?'image/jpeg':messageType==='audio'?'audio/webm':'application/pdf');
+            const folder=kind==='group'?'groups':'dms';
+            const safeName=(attachmentName||'forwarded-file').replace(/[^a-zA-Z0-9._-]/g,'_');
+            const path=`${folder}/${id}/${state.user.id}/${crypto.randomUUID()}-${safeName}`;
+            const {error:uploadError}=await db.storage.from('chat-media').upload(path,blob,{contentType:mime,upsert:false});
+            if(uploadError)throw uploadError;
+            attachmentPath=path;
+          }
+          const row=kind==='group'
+            ?{group_id:id,sender_id:state.user.id,body:m.body||attachmentName||'Forwarded attachment',message_type:messageType,attachment_path:attachmentPath,attachment_name:attachmentName}
+            :{conversation_id:id,sender_id:state.user.id,body:m.body||attachmentName||'Forwarded attachment',message_type:messageType,attachment_path:attachmentPath,attachment_name:attachmentName};
+          const {error}=await db.from(kind==='group'?'group_messages':'direct_messages').insert(row);
+          if(error)throw error;
+          closeModal();showToast('Message forwarded.');
+        }catch(error){showToast(error.message||'Could not forward this message.',true);btn.disabled=false;btn.textContent='Try again';}
+      });
     }
     $('starredBtn').addEventListener('click',openStarredMessages);
     async function messageAction(action,id,emoji){const msg=state.messages.find(m=>m.id===id);if(!msg)return;if(action==='reply'){setReply(msg);return;}if(action==='star'){await toggleBookmark(id);return;}if(action==='forward'){await forwardMessage(id);return;}const table=state.active.kind==='group'?'group_message_reactions':'direct_message_reactions';if(action==='react'||action==='react-one'){if(action==='react-one')return toggleReaction(table,id,emoji);const chosen=prompt('Choose a reaction: ❤️ 😂 👍 😮 😢 🔥 🎉 🙏','❤️');if(chosen&&EMOJIS.includes(chosen))await toggleReaction(table,id,chosen);return;}if(action==='edit'){const next=prompt('Edit your message:',msg.body);if(next===null)return;if(!next.trim()||next.length>4000){showToast('Message must contain 1–4,000 characters.',true);return;}const update={body:next.trim(),edited_at:new Date().toISOString()};const {error}=await db.from(state.active.kind==='group'?'group_messages':'direct_messages').update(update).eq('id',id);if(error)showToast(error.message,true);else state.active.kind==='group'?await loadGroupMessages():await loadDirectMessagesForActive();return;}if(action==='delete'){if(!confirm('Delete this message?'))return;const {error}=await db.from(state.active.kind==='group'?'group_messages':'direct_messages').delete().eq('id',id);if(error)showToast(error.message,true);else state.active.kind==='group'?await loadGroupMessages():await loadDirectMessagesForActive();}}
