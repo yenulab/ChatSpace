@@ -332,6 +332,29 @@
 .composer textarea{font-size:13px}
 .send-btn{border-radius:50%;background:#00a884}
 
+
+.mobile-bottom-nav{display:none}
+@media(max-width:760px){
+ .app-frame{position:relative}
+ .mobile-bottom-nav{position:absolute;z-index:30;left:0;right:0;bottom:0;min-height:64px;padding:6px 12px calc(6px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:var(--shell);border-top:1px solid var(--line);box-shadow:0 -5px 20px rgba(0,0,0,.07)}
+ .app-body{height:calc(100% - 64px);min-height:0;margin-bottom:64px}
+ .bottom-nav-item{border:0;background:transparent;color:var(--muted);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10px;font-weight:700}
+ .bottom-nav-item svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+ .bottom-nav-item.active{color:var(--green);background:var(--mint)}
+ .bottom-nav-item:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+ .quick-add-fab{bottom:82px}.toast{bottom:78px}
+}
+@media(min-width:761px){.mobile-bottom-nav{display:none!important}}
+.topbar,.chat-header,.composer-wrap,.sidebar,.right-panel,.updates-view,.mobile-bottom-nav{background:var(--shell);color:var(--text);border-color:var(--line)}
+.sidebar{background:var(--side)}.chat-main{background:var(--shell)}
+.messages{background-color:var(--page);background-image:radial-gradient(color-mix(in srgb,var(--text) 5%,transparent) .8px,transparent .8px)}
+.conversation-item{color:var(--text);border-color:transparent}.conversation-item.active{background:var(--mint);border-color:var(--line)}.conversation-item:hover{background:var(--subtle)}
+.bubble{background:var(--in);color:var(--text);border:1px solid var(--line)}.mine .bubble{background:var(--out);border-color:var(--line)}
+.composer{background:var(--subtle);border-color:var(--line)}.composer textarea{color:var(--text)}
+.field input,.field textarea,.search-input{background:var(--subtle);color:var(--text);border-color:var(--line)}
+.details-card{background:var(--shell);color:var(--text);border-color:var(--line)}
+.filter-tabs button.active{background:var(--mint);color:var(--green)}.workspace-tag{background:var(--mint);color:var(--green)}
+
 </style>
 </head>
 <body>
@@ -425,6 +448,11 @@
           <div class="updates-list" id="updatesList"><div class="updates-empty">Loading updates…</div></div>
         </section>
       </div>
+      <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Main navigation">
+        <button class="bottom-nav-item active" id="bottomChatsBtn" type="button" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l-2 2v-7.5A7.5 7.5 0 0 1 10.5 6H12"/></svg><span>Chats</span></button>
+        <button class="bottom-nav-item" id="bottomStatusBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="2"/></svg><span>Status</span></button>
+        <button class="bottom-nav-item" id="bottomThemeBtn" type="button" aria-label="Switch theme"><svg id="bottomThemeIcon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/></svg><span id="bottomThemeLabel">Light mode</span></button>
+      </nav>
     </div>
   </section>
   <div id="modalRoot"></div><div class="toast" id="toast"></div>
@@ -655,6 +683,7 @@
       $('sidebar').classList.remove('hidden');
       $('chatMain').classList.remove('hidden');
       $('rightPanel').classList.remove('hidden');
+      $('bottomChatsBtn').classList.add('active');$('bottomChatsBtn').setAttribute('aria-current','page');$('bottomStatusBtn').classList.remove('active');$('bottomStatusBtn').removeAttribute('aria-current');
     }
     async function openUpdates(){
       state.page='updates';
@@ -665,6 +694,7 @@
       $('updatesNavBtn').classList.add('active');
       $('updatesNavBtn').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/><path d="M9 12h11"/></svg><span>Chats</span>';
       $('updatesNavBtn').setAttribute('aria-label','Back to Chats');
+      $('bottomStatusBtn').classList.add('active');$('bottomStatusBtn').setAttribute('aria-current','page');$('bottomChatsBtn').classList.remove('active');$('bottomChatsBtn').removeAttribute('aria-current');
       $('appFrame').classList.remove('chat-open');
       $('statusComposerAvatar').innerHTML=state.profile?.avatar_url?'<img src="'+escapeHTML(state.profile.avatar_url)+'" alt="">':escapeHTML(initials(state.profile?.display_name||'You'));
       $('statusComposerMessage').textContent='';
@@ -723,6 +753,7 @@
       state.statuses=state.statuses.filter(s=>s.id!==id);renderUpdates();showToast('Status deleted.');
     }
     $('updatesNavBtn').addEventListener('click',()=>{if(state.page==='updates')showChats();else openUpdates();});
+    $('bottomChatsBtn').addEventListener('click',showChats);$('bottomStatusBtn').addEventListener('click',()=>{if(state.page!=='updates')openUpdates();});
     $('backToChatsBtn').addEventListener('click',showChats);
     $('refreshStatusesBtn').addEventListener('click',loadStatuses);
     $('publishStatusBtn').addEventListener('click',publishStatus);
@@ -1041,7 +1072,7 @@ function autoResize(input){input.style.height='auto';input.style.height=Math.min
  $('saveFirstPassword').onclick=async()=>{const a=$('firstNewPassword').value,b=$('firstConfirmPassword').value,btn=$('saveFirstPassword');if(a.length<12){$('requiredPasswordStatus').textContent='Use at least 12 characters.';return;}if(a!==b){$('requiredPasswordStatus').textContent='Passwords do not match.';return;}btn.disabled=true;try{const result=await db.auth.updateUser({password:a});if(result.error)throw result.error;const saved=await db.from('profiles').update({must_change_password:false}).eq('id',state.user.id);if(saved.error)throw saved.error;state.profile.must_change_password=false;state.passwordGateOpen=false;closeModal();showToast('Password changed. Welcome to ChatSpace.');}catch(e){$('requiredPasswordStatus').textContent=e.message;btn.disabled=false;}};
 }
 
-    $('refreshBtn').addEventListener('click',async()=>{await loadWorkspace();showToast('ChatSpace refreshed.');});$('themeBtn').addEventListener('click',()=>{const dark=document.documentElement.dataset.theme!=='dark';document.documentElement.dataset.theme=dark?'dark':'light';localStorage.setItem('chatspace-theme',dark?'dark':'light');$('themeBtn').textContent=dark?'☀':'☾';});const savedTheme=localStorage.getItem('chatspace-theme')||'dark';document.documentElement.dataset.theme=savedTheme;$('themeBtn').textContent=savedTheme==='dark'?'☀':'☾';
+    function applyTheme(theme){const dark=theme==='dark';document.documentElement.dataset.theme=theme;localStorage.setItem('chatspace-theme',theme);$('themeBtn').textContent=dark?'☀':'☾';$('bottomThemeLabel').textContent=dark?'Light mode':'Dark mode';$('bottomThemeBtn').setAttribute('aria-label',dark?'Switch to light theme':'Switch to dark theme');$('bottomThemeIcon').innerHTML=dark?'<path d="M20.5 15.2A8.5 8.5 0 0 1 8.8 3.5 8.7 8.7 0 1 0 20.5 15.2Z"/>':'<path d="M12 3v2m0 14v2M3 12h2m14 0h2"/><circle cx="12" cy="12" r="4"/>';} $('themeBtn').addEventListener('click',()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));$('bottomThemeBtn').addEventListener('click',()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));const savedTheme=localStorage.getItem('chatspace-theme')||'dark';applyTheme(savedTheme);
     $('backBtn').addEventListener('click',()=>{$('appFrame').classList.remove('chat-open');});$('detailsBtn')?.addEventListener('click',loadDetails);$('signOutBtn').addEventListener('click',async()=>{if(state.channel){await db.removeChannel(state.channel);state.channel=null;}if(state.mediaRecorder?.state==='recording')state.mediaRecorder.stop();if(state.notificationChannel){await db.removeChannel(state.notificationChannel);state.notificationChannel=null;}if(state.callInboxChannel){await db.removeChannel(state.callInboxChannel);state.callInboxChannel=null;}if(state.callChannel){await db.removeChannel(state.callChannel);state.callChannel=null;}if(state.call)await endCall(false);if(state.presenceChannel){await db.removeChannel(state.presenceChannel);state.presenceChannel=null;}state.online.clear();await db.auth.signOut();state.passwordGateOpen=false;state.active=null;state.user=null;state.profile=null;state.groups=[];state.dms=[];$('appFrame').classList.remove('chat-open');$('appScreen').classList.add('hidden');$('authScreen').classList.remove('hidden');setAuthMode('login');showToast('Signed out.');});
 
     let deferredInstallPrompt=null;
