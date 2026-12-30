@@ -981,15 +981,22 @@
       $('modalRoot').innerHTML='';
     }
 
+    async function routeIncomingCallOffer(signal){
+      if(!signal||signal.event!=='offer'||state.active?.id===signal.conversation_id)return;
+      const conversation=state.dms.find(item=>item.id===signal.conversation_id);
+      if(conversation)await openConversation({kind:'dm',...conversation});
+      else showToast('Incoming call: refresh your conversations to answer.');
+    }
     async function setupGlobalCallInbox(){
       if(!state.user||state.callInboxChannel)return;
       state.callInboxChannel=db.channel('chatspace-call-inbox-'+state.user.id)
-        .on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_call_signals',filter:'to_user=eq.'+state.user.id},async({new:signal})=>{
-          if(!signal||signal.event!=='offer'||state.active?.id===signal.conversation_id)return;
-          const conversation=state.dms.find(item=>item.id===signal.conversation_id);
-          if(conversation)await openConversation({kind:'dm',...conversation});
-          else showToast('Incoming call: open the private conversation to answer.');
-        }).subscribe();
+        .on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_call_signals',filter:'to_user=eq.'+state.user.id},async({new:signal})=>routeIncomingCallOffer(signal))
+        .subscribe(async status=>{
+          if(status==='SUBSCRIBED'){
+            const {data}=await db.from('chat_call_signals').select('*').eq('to_user',state.user.id).eq('event','offer').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(1);
+            if(data?.[0])await routeIncomingCallOffer(data[0]);
+          }
+        });
     }
     async function setupGlobalPresence(){
       if(!state.user||state.presenceChannel)return;
