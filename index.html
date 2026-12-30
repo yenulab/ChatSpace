@@ -701,7 +701,7 @@
         .on('broadcast',{event:'typing'},({payload})=>{if(payload?.user_id!==state.user.id){$('typingLine').textContent=(payload?.name||'Someone')+' is typing…';clearTimeout(state.typingTimer);state.typingTimer=setTimeout(()=>$('typingLine').textContent='',2200);}})
         .on('postgres_changes',{event:'UPDATE',schema:'public',table:'direct_conversation_members',filter:'conversation_id=eq.'+item.id},()=>{if(item.kind==='dm')refreshPeerReadState();})
         .on('postgres_changes',{event:'UPDATE',schema:'public',table:'group_members',filter:'group_id=eq.'+item.id},async()=>{if(item.kind==='group'){await loadMembers();await renderMessages();}})
-        .on('postgres_changes',{event:'*',schema:'public',table:'chat_pinned_messages',filter:'chat_id=eq.'+item.id},()=>loadPinnedMessages())
+        .on('postgres_changes',{event:'*',schema:'public',table:'chat_pinned_messages',filter:'chat_id=eq.'+item.id},async()=>{await loadPinnedMessages();await renderMessages();})
         .on('presence',{event:'sync'},()=>{if(item.kind==='dm')$('headerSubtitle').textContent=state.online.has(item.peerId)?'● Online':'Private conversation';})
         .subscribe(async status=>{if(status==='SUBSCRIBED'){await state.channel.track({user_id:state.user.id,name:state.profile.display_name,online_at:new Date().toISOString()});}if(status==='CHANNEL_ERROR')showToast('Live updates disconnected. Check your connection.',true);});
       if(item.kind==='group')await loadDetails();else await markDirectRead();
