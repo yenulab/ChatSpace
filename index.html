@@ -500,23 +500,12 @@
         <div class="topbar-right">
           <button class="btn hidden" id="installAppBtn" type="button">⇩ Install app</button><button class="btn updates-nav" id="updatesNavBtn" type="button" aria-label="Open Status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 9 9 0 0 0-9-9Z"/><path d="M12 7v5l3 2"/></svg><span>Status</span></button><button class="btn" id="notifyBtn" type="button">♧ Notifications</button>
           <button class="btn hidden" id="newChatBtn" type="button">Contacts</button><button class="btn hidden" id="myContactCodeBtn" type="button">My code</button><button class="btn hidden" id="addContactBtn" type="button">Add contact</button>
+          <button class="btn hidden" id="adminRecommendationsBtn" type="button">Recommendations</button><button class="btn hidden" id="adminReportsBtn" type="button">Account reports</button><button class="btn hidden" id="adminManageBtn" type="button">Manage accounts</button>
           <button class="icon-btn" id="themeBtn" title="Switch theme" type="button">☾</button>
           <button class="icon-btn" id="profileBtn" title="Profile settings" type="button"><span id="topAvatarText">Y</span></button>
         </div>
         <button class="quick-add-fab" id="quickAddFab" type="button" aria-label="New chat or group" title="New chat or group">＋</button>
       </header>
-      <section class="admin-toolbar hidden" id="adminToolbar" aria-label="Administration tools">
-        <div class="admin-toolbar-intro">
-          <span class="admin-toolbar-icon">✦</span>
-          <div><span class="eyebrow">CHATSPACE MANAGEMENT</span><strong>Admin control centre</strong><small>Manage your community and review activity.</small></div>
-        </div>
-        <div class="admin-toolbar-actions">
-          <button class="btn admin-action" id="adminRecommendationsBtn" type="button"><span class="admin-action-icon">✧</span><span><strong>Recommendations</strong><small>Read member ideas</small></span></button>
-          <button class="btn admin-action" id="adminReportsBtn" type="button"><span class="admin-action-icon">⚑</span><span><strong>Account reports</strong><small>Review safety reports</small></span></button>
-          <button class="btn admin-action admin-action-primary" id="adminCreateBtn" type="button"><span class="admin-action-icon">＋</span><span><strong>Add a member</strong><small>Create an account</small></span></button>
-          <button class="btn admin-action" id="adminManageBtn" type="button"><span class="admin-action-icon">♙</span><span><strong>Manage accounts</strong><small>View and manage users</small></span></button>
-        </div>
-      </section>
       <div class="app-body">
         <aside class="sidebar" id="sidebar">
           <div class="sidebar-head">
@@ -673,7 +662,6 @@
       });
       setTimeout(()=>$('newDisplayName')?.focus(),40);
     }
-    $('adminCreateBtn').addEventListener('click',openCreateAccountModal);
 
     async function openManageAccountsModal(){
       if(state.profile?.role!=='owner'){showToast('Only the owner can manage accounts.',true);return;}
@@ -914,7 +902,7 @@
     async function loadWorkspace(){
       if(!state.user)return;
       const {data:profile,error}=await db.from('profiles').select('id,username,display_name,avatar_url,bio,must_change_password,approval_status,role,created_at').eq('id',state.user.id).maybeSingle();
-      if(error){showToast('Profile error: '+error.message,true);return;}if(!profile){showToast('Your profile is still being prepared. Refresh in a moment.',true);return;}state.profile={...profile};$('adminCreateBtn').classList.toggle('hidden',profile.role!=='owner');$('adminManageBtn').classList.toggle('hidden',profile.role!=='owner');$('adminRecommendationsBtn')?.classList.toggle('hidden',profile.role!=='owner');$('adminReportsBtn')?.classList.toggle('hidden',profile.role!=='owner');$('adminToolbar')?.classList.toggle('hidden',profile.role!=='owner');$('appFrame').classList.toggle('owner-mode',profile.role==='owner');$('workspaceModeLabel').textContent=profile.role==='owner'?'ADMIN WORKSPACE':'YOUR PRIVATE CIRCLE';updateMyIdentity();
+      if(error){showToast('Profile error: '+error.message,true);return;}if(!profile){showToast('Your profile is still being prepared. Refresh in a moment.',true);return;}state.profile={...profile};$('adminManageBtn').classList.toggle('hidden',profile.role!=='owner');$('adminRecommendationsBtn')?.classList.toggle('hidden',profile.role!=='owner');$('adminReportsBtn')?.classList.toggle('hidden',profile.role!=='owner');$('appFrame').classList.toggle('owner-mode',profile.role==='owner');$('workspaceModeLabel').textContent=profile.role==='owner'?'ADMIN WORKSPACE':'YOUR PRIVATE CIRCLE';updateMyIdentity();
       const {data:memberships,error:membershipError}=await db.from('group_members').select('group_id,role').eq('user_id',state.user.id);if(membershipError){showToast('Could not load groups: '+membershipError.message,true);return;}
       const groupIds=(memberships||[]).map(x=>x.group_id),roleMap=new Map((memberships||[]).map(x=>[x.group_id,x.role]));
       const {data:groups,error:groupsError}=groupIds.length?await db.from('chat_groups').select('id,name,description,created_by,created_at').in('id',groupIds).order('created_at',{ascending:false}):{data:[],error:null};
@@ -1178,7 +1166,7 @@ function autoResize(input){input.style.height='auto';input.style.height=Math.min
 
     function openQuickAddMenu(){
       const admin=state.profile?.role==='owner';
-      $('modalRoot').innerHTML='<div class="modal-backdrop" id="quickAddBackdrop"><div class="modal quick-add-menu"><div class="modal-head"><h2>New chat</h2><button class="icon-btn" id="closeQuickAdd" type="button">×</button></div><p class="modal-copy">Choose how you want to connect.</p><button class="people-action" id="quickMyContacts" type="button"><span class="people-action-icon">☷</span><span><strong>New chat</strong><small>Choose someone from your contacts</small></span><span>›</span></button><button class="people-action" id="quickAddPerson" type="button"><span class="people-action-icon">＋</span><span><strong>Add a contact</strong><small>Enter their 8-digit ChatSpace code</small></span><span>›</span></button><button class="people-action" id="quickShowCode" type="button"><span class="people-action-icon">⌗</span><span><strong>Share my code</strong><small>Let a friend add you · expires in 12 hours</small></span><span>›</span></button><button class="people-action" id="quickNewGroup" type="button"><span class="people-action-icon">✦</span><span><strong>New group</strong><small>Start a group conversation with friends</small></span><span>›</span></button><button class="people-action" id="quickJoinGroup" type="button"><span class="people-action-icon">↗</span><span><strong>Join a group</strong><small>Enter a group invite code</small></span><span>›</span></button>'+(admin?'<button class="people-action" id="quickAddUser" type="button"><span class="people-action-icon">♙</span><span><strong>Add users</strong><small>Create an account from the admin workspace</small></span><span>›</span></button>':'')+'</div></div>';
+      $('modalRoot').innerHTML='<div class="modal-backdrop" id="quickAddBackdrop"><div class="modal quick-add-menu"><div class="modal-head"><h2>New chat</h2><button class="icon-btn" id="closeQuickAdd" type="button">×</button></div><p class="modal-copy">Choose how you want to connect.</p><button class="people-action" id="quickMyContacts" type="button"><span class="people-action-icon">☷</span><span><strong>New chat</strong><small>Choose someone from your contacts</small></span><span>›</span></button><button class="people-action" id="quickAddPerson" type="button"><span class="people-action-icon">＋</span><span><strong>Add a contact</strong><small>Enter their 8-digit ChatSpace code</small></span><span>›</span></button><button class="people-action" id="quickShowCode" type="button"><span class="people-action-icon">⌗</span><span><strong>Share my code</strong><small>Let a friend add you · expires in 12 hours</small></span><span>›</span></button><button class="people-action" id="quickNewGroup" type="button"><span class="people-action-icon">✦</span><span><strong>New group</strong><small>Start a group conversation with friends</small></span><span>›</span></button><button class="people-action" id="quickJoinGroup" type="button"><span class="people-action-icon">↗</span><span><strong>Join a group</strong><small>Enter a group invite code</small></span><span>›</span></button>'+(admin?'<button class="people-action" id="quickAddUser" type="button"><span class="people-action-icon">♙</span><span><strong>Add a member</strong><small>Create a new ChatSpace account</small></span><span>›</span></button>':'')+'</div></div>';
       $('closeQuickAdd').addEventListener('click',closeModal);
       $('quickAddBackdrop').addEventListener('click',e=>{if(e.target.id==='quickAddBackdrop')closeModal();});
       $('quickMyContacts').addEventListener('click',openNewChatModal);$('quickAddPerson').addEventListener('click',openAddContactModal);
