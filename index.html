@@ -554,7 +554,7 @@
         await db.auth.signOut();state.user=null;$('authScreen').classList.remove('hidden');$('appScreen').classList.add('hidden');
         setAuthStatus(gateProfile?.approval_status==='rejected'?'Your access request was not approved. Contact the group owner.':'Your account is waiting for owner approval.','error');return;
       }
-      $('authScreen').classList.add('hidden');$('appScreen').classList.remove('hidden');await loadWorkspace();if(state.profile?.must_change_password)openRequiredPasswordChangeModal();setupGlobalPresence();setupGlobalNotifications();setupGlobalCallInbox();
+      $('authScreen').classList.add('hidden');$('appScreen').classList.remove('hidden');await loadWorkspace();if(state.profile?.must_change_password)openRequiredPasswordChangeModal();setupGlobalPresence();setupGlobalNotifications();
     }
 
 
@@ -696,8 +696,8 @@
         $('groupCodeBtn').addEventListener('click',()=>rotateGroupCode(item));$('chatOptionsBtn').addEventListener('click',openChatOptions);$('detailsBtn').addEventListener('click',loadDetails);
         await loadGroupMessages();
       }else{
-        const peer=item.peer;$('headerTitle').textContent=peer.display_name||'Chat member';$('headerSubtitle').textContent=state.online.has(peer.id)?'● Online':'Private conversation';$('chatAvatar').innerHTML=peer.avatar_url?`<img src="${escapeHTML(peer.avatar_url)}" alt="">`:escapeHTML(initials(peer.display_name));$('headerActions').innerHTML='<button class="icon-btn" id="chatSearchToggle" title="Search messages">⌕</button><button class="icon-btn" id="pinnedBtn" title="Pinned messages">📌</button><button class="icon-btn" id="audioCallBtn" title="Start voice call">☎</button><button class="icon-btn" id="videoCallBtn" title="Start video call">▣</button><button class="icon-btn" id="chatOptionsBtn" title="Chat settings">⋯</button><button class="icon-btn" id="detailsBtn" title="Contact details">ⓘ</button>';$('chatOptionsBtn').addEventListener('click',openChatOptions);$('detailsBtn').addEventListener('click',loadDetails);
-        await loadDirectMessages();$('audioCallBtn').addEventListener('click',()=>startCall('audio'));$('videoCallBtn').addEventListener('click',()=>startCall('video'));await setupCallSignals(item);
+        const peer=item.peer;$('headerTitle').textContent=peer.display_name||'Chat member';$('headerSubtitle').textContent=state.online.has(peer.id)?'● Online':'Private conversation';$('chatAvatar').innerHTML=peer.avatar_url?`<img src="${escapeHTML(peer.avatar_url)}" alt="">`:escapeHTML(initials(peer.display_name));$('headerActions').innerHTML='<button class="icon-btn" id="chatSearchToggle" title="Search messages">⌕</button><button class="icon-btn" id="pinnedBtn" title="Pinned messages">📌</button><button class="icon-btn" id="chatOptionsBtn" title="Chat settings">⋯</button><button class="icon-btn" id="detailsBtn" title="Contact details">ⓘ</button>';$('chatOptionsBtn').addEventListener('click',openChatOptions);$('detailsBtn').addEventListener('click',loadDetails);
+        await loadDirectMessages();
       }
       $('pinnedBtn').addEventListener('click',openPinnedMessages);await loadPinnedMessages();
       $('pinnedBar').onclick=openPinnedMessages;
