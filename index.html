@@ -259,6 +259,37 @@
   .topbar .brand-mark{width:34px;height:34px}
   .topbar-left{min-width:34px}
 }
+ 
+/* Clearer role-based navigation */
+#workspaceModeLabel{white-space:nowrap}
+#peopleBtn{background:#123b32;border-color:rgba(0,168,132,.35);color:#65d8b8}
+.people-menu{max-width:430px}
+.people-action{width:100%;display:flex;align-items:center;gap:12px;padding:14px 12px;border:1px solid var(--line);border-radius:14px;background:var(--subtle);color:var(--text);text-align:left;margin-top:9px;cursor:pointer}
+.people-action:hover{border-color:var(--green);background:var(--mint)}
+.people-action-icon{width:39px;height:39px;display:grid;place-items:center;flex:none;border-radius:12px;background:var(--mint);color:var(--green);font-size:19px}
+.people-action>span:nth-child(2){flex:1;min-width:0}
+.people-action strong,.people-action small{display:block}
+.people-action strong{font-size:13px}
+.people-action small{font-size:10px;color:var(--muted);margin-top:4px;line-height:1.4}
+.people-action>span:last-child{font-size:20px;color:var(--muted)}
+#appFrame.owner-mode .app-body{grid-template-columns:clamp(270px,30vw,350px) minmax(0,1fr)}
+#appFrame.owner-mode .right-panel{display:none}
+#appFrame.owner-mode #updatesNavBtn,
+#appFrame.owner-mode #notifyBtn,
+#appFrame.owner-mode #peopleBtn,
+#appFrame.owner-mode #recommendBtn,
+#appFrame.owner-mode #newGroupBtn,
+#appFrame.owner-mode #starredBtn,
+#appFrame.owner-mode .filter-tabs button[data-filter="archived"]{display:none!important}
+#appFrame.owner-mode .topbar-left .workspace-tag{background:#123b32;color:#65d8b8}
+#appFrame.owner-mode .topbar-right{gap:7px}
+#appFrame.owner-mode #adminRecommendationsBtn,
+#appFrame.owner-mode #adminCreateBtn,
+#appFrame.owner-mode #adminManageBtn{background:#263b43;border-color:#36515b;color:#e2f3f5}
+@media(max-width:760px){
+  #appFrame.owner-mode .app-body{grid-template-columns:1fr}
+  .people-action{padding:12px}
+}
 </style>
 </head>
 <body>
@@ -295,10 +326,10 @@
   <section id="appScreen" class="hidden">
     <div class="app-frame" id="appFrame">
       <header class="topbar">
-        <div class="topbar-left"><div class="brand"><span class="brand-mark">✦</span><span>ChatSpace</span></div><span class="workspace-tag">YOUR PRIVATE CIRCLE</span></div>
+        <div class="topbar-left"><div class="brand"><span class="brand-mark">✦</span><span>ChatSpace</span></div><span class="workspace-tag" id="workspaceModeLabel">YOUR PRIVATE CIRCLE</span></div>
         <div class="topbar-right">
-          <button class="btn hidden" id="installAppBtn" type="button">⇩ Install app</button><button class="btn updates-nav" id="updatesNavBtn" type="button">◉ Updates</button><button class="btn" id="notifyBtn" type="button">♧ Notifications</button><button class="btn" id="newChatBtn" type="button">＋ Contacts</button><button class="btn" id="myContactCodeBtn" type="button">My code</button><button class="btn" id="addContactBtn" type="button">Add contact</button><button class="btn" id="recommendBtn" type="button">Recommend</button>
-          <button class="btn" id="newGroupBtn" type="button">＋ Group</button><button class="btn hidden" id="adminRecommendationsBtn" type="button">Recommendations</button><button class="btn hidden" id="adminCreateBtn" type="button">＋ Create account</button><button class="btn hidden" id="adminManageBtn" type="button">♙ Manage users</button>
+          <button class="btn hidden" id="installAppBtn" type="button">⇩ Install app</button><button class="btn updates-nav" id="updatesNavBtn" type="button">◉ Updates</button><button class="btn" id="notifyBtn" type="button">♧ Notifications</button><button class="btn" id="peopleBtn" type="button">♙ People</button><button class="btn" id="recommendBtn" type="button">Send feedback</button>
+          <button class="btn" id="newGroupBtn" type="button">＋ New group</button><button class="btn hidden" id="newChatBtn" type="button">Contacts</button><button class="btn hidden" id="myContactCodeBtn" type="button">My code</button><button class="btn hidden" id="addContactBtn" type="button">Add contact</button><button class="btn hidden" id="adminRecommendationsBtn" type="button">Recommendations</button><button class="btn hidden" id="adminCreateBtn" type="button">＋ Create account</button><button class="btn hidden" id="adminManageBtn" type="button">♙ Manage users</button>
           <button class="icon-btn" id="themeBtn" title="Switch theme" type="button">☾</button>
           <button class="icon-btn" id="profileBtn" title="Profile settings" type="button"><span id="topAvatarText">Y</span></button>
         </div>
@@ -675,7 +706,7 @@
     async function loadWorkspace(){
       if(!state.user)return;
       const {data:profile,error}=await db.from('profiles').select('id,username,display_name,avatar_url,bio,must_change_password,approval_status,role,created_at').eq('id',state.user.id).maybeSingle();
-      if(error){showToast('Profile error: '+error.message,true);return;}if(!profile){showToast('Your profile is still being prepared. Refresh in a moment.',true);return;}const {data:myContact}=await db.from('chat_contact_details').select('phone_number').eq('user_id',state.user.id).maybeSingle();state.profile={...profile,phone_number:myContact?.phone_number||''};$('adminCreateBtn').classList.toggle('hidden',profile.role!=='owner');$('adminManageBtn').classList.toggle('hidden',profile.role!=='owner');$('adminRecommendationsBtn')?.classList.toggle('hidden',profile.role!=='owner');updateMyIdentity();
+      if(error){showToast('Profile error: '+error.message,true);return;}if(!profile){showToast('Your profile is still being prepared. Refresh in a moment.',true);return;}const {data:myContact}=await db.from('chat_contact_details').select('phone_number').eq('user_id',state.user.id).maybeSingle();state.profile={...profile,phone_number:myContact?.phone_number||''};$('adminCreateBtn').classList.toggle('hidden',profile.role!=='owner');$('adminManageBtn').classList.toggle('hidden',profile.role!=='owner');$('adminRecommendationsBtn')?.classList.toggle('hidden',profile.role!=='owner');$('appFrame').classList.toggle('owner-mode',profile.role==='owner');$('workspaceModeLabel').textContent=profile.role==='owner'?'ADMIN WORKSPACE':'YOUR PRIVATE CIRCLE';updateMyIdentity();
       const {data:memberships,error:membershipError}=await db.from('group_members').select('group_id,role').eq('user_id',state.user.id);if(membershipError){showToast('Could not load groups: '+membershipError.message,true);return;}
       const groupIds=(memberships||[]).map(x=>x.group_id),roleMap=new Map((memberships||[]).map(x=>[x.group_id,x.role]));
       const {data:groups,error:groupsError}=groupIds.length?await db.from('chat_groups').select('id,name,description,created_by,created_at').in('id',groupIds).order('created_at',{ascending:false}):{data:[],error:null};
@@ -900,6 +931,14 @@
     function showCodeModal(code,expiresAt,maxUses,title){$('modalRoot').innerHTML=`<div class="modal-backdrop" id="codeBackdrop"><div class="modal"><div class="modal-head"><h2>${escapeHTML(title)}</h2><button class="icon-btn" id="closeCode">×</button></div><p class="modal-copy">Share this 4-digit code with your friends. They can use it to request a ChatSpace account; you must approve each request before they can sign in.</p><div class="code-display">${escapeHTML(code)}</div><div class="modal-copy" style="text-align:center">Expires ${escapeHTML(new Date(expiresAt).toLocaleString())}<br>${maxUses == null ? 'Unlimited successful joins' : `Maximum successful joins: ${maxUses}`}</div><div class="modal-actions"><button class="btn" id="closeCode2">Close</button><button class="btn primary" id="copyCode">Copy code</button></div></div></div>`;$('closeCode').addEventListener('click',closeModal);$('closeCode2').addEventListener('click',closeModal);$('copyCode').addEventListener('click',()=>copyText(code));}
     function closeModal(){$('modalRoot').innerHTML='';}async function copyText(text){try{await navigator.clipboard.writeText(text);showToast('Copied to clipboard.');}catch{showToast('Clipboard unavailable. Select and copy manually.',true);}}
 
+    function openPeopleMenu(){
+      $('modalRoot').innerHTML='<div class="modal-backdrop" id="peopleMenuBackdrop"><div class="modal people-menu"><div class="modal-head"><h2>People</h2><button class="icon-btn" id="closePeopleMenu" type="button">×</button></div><p class="modal-copy">Find people and manage how you connect.</p><button class="people-action" id="peopleViewContacts" type="button"><span class="people-action-icon">☷</span><span><strong>My contacts</strong><small>Open your saved contacts and start a chat</small></span><span>›</span></button><button class="people-action" id="peopleAddContact" type="button"><span class="people-action-icon">＋</span><span><strong>Add someone</strong><small>Enter their 8-digit contact code</small></span><span>›</span></button><button class="people-action" id="peopleShowCode" type="button"><span class="people-action-icon">⌗</span><span><strong>My contact code</strong><small>Share your code; it expires after 12 hours</small></span><span>›</span></button></div></div>';
+      $('closePeopleMenu').onclick=closeModal;
+      $('peopleMenuBackdrop').addEventListener('click',e=>{if(e.target.id==='peopleMenuBackdrop')closeModal();});
+      $('peopleViewContacts').onclick=()=>{closeModal();openNewChatModal();};
+      $('peopleAddContact').onclick=()=>{closeModal();openAddContactModal();};
+      $('peopleShowCode').onclick=()=>{closeModal();showMyContactCode();};
+    }
     async function openNewChatModal(){
       const {data:people,error}=await db.rpc('get_chatspace_contacts');
       if(error){showToast('Could not load contacts: '+error.message,true);return;}
@@ -913,7 +952,7 @@
 
     function openCreateGroupModal(){$('modalRoot').innerHTML=`<div class="modal-backdrop" id="groupBackdrop"><div class="modal"><div class="modal-head"><h2>Create a group</h2><button class="icon-btn" id="closeGroup">×</button></div><p class="modal-copy">Start another private group. You'll receive a new four-digit join code to share with friends.</p><form id="createGroupForm"><div class="field"><label for="groupNameInput">GROUP NAME</label><input id="groupNameInput" maxlength="50" minlength="2" required value="ChatSpace Lounge"></div><button class="btn primary" style="width:100%" type="submit">Create group ↗</button></form></div></div>`;$('closeGroup').addEventListener('click',closeModal);$('createGroupForm').addEventListener('submit',async e=>{e.preventDefault();const button=e.submitter;button.disabled=true;const {data,error}=await db.rpc('create_group_with_code',{p_name:$('groupNameInput').value.trim()});button.disabled=false;if(error){showToast(error.message,true);return;}const r=Array.isArray(data)?data[0]:data;closeModal();await loadWorkspace();showCodeModal(r.join_code,r.expires_at,25,'Your group is ready');});}
     function openJoinGroupModal(){ $('modalRoot').innerHTML=`<div class="modal-backdrop" id="joinBackdrop"><div class="modal"><div class="modal-head"><h2>Join a group</h2><button class="icon-btn" id="closeJoin">×</button></div><p class="modal-copy">Enter the four-digit code shared by a group member. Create your own ChatSpace account first if you do not already have one.</p><form id="joinForm"><div class="field"><label for="joinCodeInput">FOUR-DIGIT CODE</label><input id="joinCodeInput" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="one-time-code" placeholder="0000" required></div><button class="btn primary" style="width:100%" type="submit">Join group ↗</button></form></div></div>`;$('closeJoin').addEventListener('click',closeModal);$('joinCodeInput').addEventListener('input',e=>e.target.value=e.target.value.replace(/\D/g,'').slice(0,4));$('joinForm').addEventListener('submit',async e=>{e.preventDefault();const button=e.submitter;button.disabled=true;const {data,error}=await db.rpc('join_group_with_code',{p_code:$('joinCodeInput').value});button.disabled=false;if(error){showToast(error.message,true);return;}if(!data?.success){showToast(data?.message||'Could not join group.',true);return;}closeModal();showToast(data.already_member?'You are already a member.':'Welcome to '+data.group_name+'!');await loadWorkspace();});}
-    $('newChatBtn').addEventListener('click',openNewChatModal);$('welcomeNewChat')?.addEventListener('click',openNewChatModal);$('newGroupBtn').addEventListener('click',openCreateGroupModal);$('welcomeJoinGroup')?.addEventListener('click',openJoinGroupModal);$('welcomeCreateGroup')?.addEventListener('click',openCreateGroupModal);$('myContactCodeBtn').addEventListener('click',showMyContactCode);$('addContactBtn').addEventListener('click',openAddContactModal);$('recommendBtn').addEventListener('click',openRecommendationModal);$('adminRecommendationsBtn').addEventListener('click',openAdminRecommendations);
+    $('peopleBtn').addEventListener('click',openPeopleMenu);$('newChatBtn').addEventListener('click',openNewChatModal);$('welcomeNewChat')?.addEventListener('click',openNewChatModal);$('newGroupBtn').addEventListener('click',openCreateGroupModal);$('welcomeJoinGroup')?.addEventListener('click',openJoinGroupModal);$('welcomeCreateGroup')?.addEventListener('click',openCreateGroupModal);$('myContactCodeBtn').addEventListener('click',showMyContactCode);$('addContactBtn').addEventListener('click',openAddContactModal);$('recommendBtn').addEventListener('click',openRecommendationModal);$('adminRecommendationsBtn').addEventListener('click',openAdminRecommendations);
     $('profileBtn').addEventListener('click',openProfileModal);
     function openProfileModal(){
  const avatar=state.profile.avatar_url||'';
