@@ -904,8 +904,8 @@
         .on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_call_signals',filter:'conversation_id=eq.'+item.id},({new:signal})=>handleCallSignal(signal))
         .subscribe(async status=>{
           if(status==='SUBSCRIBED'){
-            const {data}=await db.from('chat_call_signals').select('*').eq('conversation_id',item.id).eq('to_user',state.user.id).eq('event','offer').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(1);
-            if(data?.[0])handleCallSignal(data[0]);
+            const {data}=await db.from('chat_call_signals').select('*').eq('conversation_id',item.id).eq('to_user',state.user.id).gt('expires_at',new Date().toISOString()).order('created_at',{ascending:true});
+            for(const signal of data||[])await handleCallSignal(signal);
           }
         });
     }
