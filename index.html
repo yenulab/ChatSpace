@@ -274,13 +274,9 @@
 .people-action>span:last-child{font-size:20px;color:var(--muted)}
 #appFrame.owner-mode .app-body{grid-template-columns:clamp(270px,30vw,350px) minmax(0,1fr)}
 #appFrame.owner-mode .right-panel{display:none}
-#appFrame.owner-mode #updatesNavBtn,
-#appFrame.owner-mode #notifyBtn,
-#appFrame.owner-mode #peopleBtn,
-#appFrame.owner-mode #recommendBtn,
-#appFrame.owner-mode #newGroupBtn,
-#appFrame.owner-mode #starredBtn,
-#appFrame.owner-mode .filter-tabs button[data-filter="archived"]{display:none!important}
+/* Admins keep the same everyday tools as members. Only the extra
+   admin controls are added; don't hide People, contact actions, feedback,
+   group creation, notifications, or conversation filters. */
 #appFrame.owner-mode .topbar-left .workspace-tag{background:#123b32;color:#65d8b8}
 #appFrame.owner-mode .topbar-right{gap:7px}
 #appFrame.owner-mode #adminRecommendationsBtn,
