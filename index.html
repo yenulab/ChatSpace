@@ -250,7 +250,7 @@
         <div class="eyebrow">WELCOME TO CHATSPACE</div>
         <h2 id="authHeading">Welcome back</h2>
         <div class="auth-sub" id="authSubtitle">Log in to open your private conversations.</div>
-        <div class="auth-tabs"><span class="eyebrow">INVITE-ONLY MEMBERSHIP</span></div>
+        <div class="auth-tabs" style="display:block;text-align:center"><span class="eyebrow">FREE ACCOUNT · OPEN REGISTRATION</span></div>
         <form id="authForm">
           <div class="field hidden" id="nameField"><label for="displayName">YOUR NAME</label><input id="displayName" maxlength="40" autocomplete="name" placeholder="What should friends call you?"></div>
           <div class="field"><label for="email">USERNAME</label><input id="email" type="text" required autocomplete="username" placeholder="your_username"></div>
@@ -356,13 +356,13 @@
     function avatarMarkup(person,size='') { const name=person?.display_name||person?.name||'Member'; return person?.avatar_url?`<div class="avatar ${size}"><img src="${escapeHTML(person.avatar_url)}" alt=""></div>`:`<div class="avatar ${size}">${escapeHTML(initials(name))}</div>`; }
     function showToast(message,error=false) { const el=$('toast');el.textContent=message;el.classList.toggle('error',error);el.classList.add('show');clearTimeout(state.toastTimer);state.toastTimer=setTimeout(()=>el.classList.remove('show'),3100); }
     function setAuthStatus(message,kind='') { $('authStatus').textContent=message;$('authStatus').className='status '+kind; }
-    function setAuthMode(mode='login') { $('authHeading').textContent='Welcome back';$('authSubtitle').textContent='Log in with the username and password given to you.';$('authSubmit').textContent='Log in ↗';$('password').autocomplete='current-password';setAuthStatus(''); }
+    function setAuthMode(mode='login') { $('authHeading').textContent='Welcome back';$('authSubtitle').textContent='Log in with your ChatSpace username and password.';$('authSubmit').textContent='Log in ↗';$('password').autocomplete='current-password';setAuthStatus(''); }
 
 
     $('authForm').addEventListener('submit',async e=>{
       e.preventDefault();const identity=$('email').value.trim().toLowerCase(),password=$('password').value,button=$('authSubmit');button.disabled=true;setAuthStatus('Signing in…');
       try{const email=identity.includes('@')?identity:identity+'@users.chatspace.invalid';const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;if(!data.user?.email_confirmed_at)throw new Error('This account is not active. Ask the ChatSpace owner for help.');}
-      catch(err){const message=String(err.message||'');setAuthStatus(message.toLowerCase().includes('banned')?'Your account is waiting for owner approval.':(message||'Something went wrong. Please try again.'),'error');}finally{button.disabled=false;}
+      catch(err){const message=String(err.message||'');setAuthStatus(message.toLowerCase().includes('banned')?'This account is temporarily unavailable. Contact the ChatSpace admin.':(message||'Something went wrong. Please try again.'),'error');}finally{button.disabled=false;}
     });
     $('requestAccessBtn').addEventListener('click',openRequestAccessModal);
     function openRequestAccessModal(){
@@ -534,6 +534,12 @@
     async function handleSession(session){
       if(!session?.user){state.user=null;state.profile=null;$('authScreen').classList.remove('hidden');$('appScreen').classList.add('hidden');return;}
       if(!session.user.email_confirmed_at){await db.auth.signOut();$('authScreen').classList.remove('hidden');$('appScreen').classList.add('hidden');setAuthStatus('Please verify your email before using ChatSpace.','error');return;}
+      const {data:gateProfile,error:gateError}=await db.from('profiles').select('approval_status').eq('id',session.user.id).maybeSingle();
+      if(gateError||!gateProfile||gateProfile.approval_status!=='approved'){
+        await db.auth.signOut();state.user=null;state.profile=null;$('authScreen').classList.remove('hidden');$('appScreen').classList.add('hidden');
+        const reason=gateError?'Could not verify your account. Please try again.':gateProfile?.approval_status==='rejected'?'This account was not approved. Contact the ChatSpace admin.':'This account is waiting for approval. Contact the ChatSpace admin.';
+        setAuthStatus(reason,'error');return;
+      }
       state.user=session.user;
       $('authScreen').classList.add('hidden');$('appScreen').classList.remove('hidden');await loadWorkspace();if(state.profile?.must_change_password)openRequiredPasswordChangeModal();setupGlobalPresence();setupGlobalNotifications();setupGlobalCallInbox();warmCallIceServers();
     }
