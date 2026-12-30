@@ -250,7 +250,7 @@
         <div class="eyebrow">WELCOME TO CHATSPACE</div>
         <h2 id="authHeading">Welcome back</h2>
         <div class="auth-sub" id="authSubtitle">Log in to open your private conversations.</div>
-        <div class="auth-tabs"><span class="eyebrow">INVITE-ONLY MEMBERSHIP</span></div>
+        <div class="auth-tabs" style="display:block;text-align:center"><span class="eyebrow">FREE ACCOUNT · OPEN REGISTRATION</span></div>
         <form id="authForm">
           <div class="field hidden" id="nameField"><label for="displayName">YOUR NAME</label><input id="displayName" maxlength="40" autocomplete="name" placeholder="What should friends call you?"></div>
           <div class="field"><label for="email">USERNAME</label><input id="email" type="text" required autocomplete="username" placeholder="your_username"></div>
@@ -259,8 +259,8 @@
           <button class="btn primary" id="authSubmit" style="width:100%;padding:14px" type="submit">Log in ↗</button>
         </form>
         <div class="status" id="authStatus" style="margin-top:12px"></div>
-        <button class="btn" id="requestAccessBtn" type="button" style="width:100%;margin-top:12px">Request to join ChatSpace ↗</button>
-        <div class="modal-copy" style="margin-top:14px">New here? Request access with your group's invitation code. The owner must approve your account before you can sign in.</div>
+        <button class="btn" id="requestAccessBtn" type="button" style="width:100%;margin-top:12px">Create a free account ↗</button>
+        <div class="modal-copy" style="margin-top:14px">New here? Create your own account. No invitation or owner approval is required.</div>
       </div>
     </div>
   </section>
@@ -270,8 +270,8 @@
       <header class="topbar">
         <div class="topbar-left"><div class="brand"><span class="brand-mark">✦</span><span>ChatSpace</span></div><span class="workspace-tag">YOUR PRIVATE CIRCLE</span></div>
         <div class="topbar-right">
-          <button class="btn hidden" id="installAppBtn" type="button">⇩ Install app</button><button class="btn updates-nav" id="updatesNavBtn" type="button">◉ Updates</button><button class="btn" id="notifyBtn" type="button">♧ Notifications</button><button class="btn" id="newChatBtn" type="button">＋ New chat</button>
-          <button class="btn" id="newGroupBtn" type="button">＋ Group</button><button class="btn hidden" id="adminCreateBtn" type="button">＋ Create account</button><button class="btn hidden" id="adminManageBtn" type="button">♙ Manage users</button>
+          <button class="btn hidden" id="installAppBtn" type="button">⇩ Install app</button><button class="btn updates-nav" id="updatesNavBtn" type="button">◉ Updates</button><button class="btn" id="notifyBtn" type="button">♧ Notifications</button><button class="btn" id="newChatBtn" type="button">＋ Contacts</button><button class="btn" id="myContactCodeBtn" type="button">My code</button><button class="btn" id="addContactBtn" type="button">Add contact</button><button class="btn" id="recommendBtn" type="button">Recommend</button>
+          <button class="btn" id="newGroupBtn" type="button">＋ Group</button><button class="btn hidden" id="adminRecommendationsBtn" type="button">Recommendations</button><button class="btn hidden" id="adminCreateBtn" type="button">＋ Create account</button><button class="btn hidden" id="adminManageBtn" type="button">♙ Manage users</button>
           <button class="icon-btn" id="themeBtn" title="Switch theme" type="button">☾</button>
           <button class="icon-btn" id="profileBtn" title="Profile settings" type="button"><span id="topAvatarText">Y</span></button>
         </div>
@@ -356,42 +356,28 @@
     function avatarMarkup(person,size='') { const name=person?.display_name||person?.name||'Member'; return person?.avatar_url?`<div class="avatar ${size}"><img src="${escapeHTML(person.avatar_url)}" alt=""></div>`:`<div class="avatar ${size}">${escapeHTML(initials(name))}</div>`; }
     function showToast(message,error=false) { const el=$('toast');el.textContent=message;el.classList.toggle('error',error);el.classList.add('show');clearTimeout(state.toastTimer);state.toastTimer=setTimeout(()=>el.classList.remove('show'),3100); }
     function setAuthStatus(message,kind='') { $('authStatus').textContent=message;$('authStatus').className='status '+kind; }
-    function setAuthMode(mode='login') { $('authHeading').textContent='Welcome back';$('authSubtitle').textContent='Log in with the username and password given to you.';$('authSubmit').textContent='Log in ↗';$('password').autocomplete='current-password';setAuthStatus(''); }
+    function setAuthMode(mode='login') { $('authHeading').textContent='Welcome back';$('authSubtitle').textContent='Log in with your ChatSpace username and password.';$('authSubmit').textContent='Log in ↗';$('password').autocomplete='current-password';setAuthStatus(''); }
 
 
     $('authForm').addEventListener('submit',async e=>{
       e.preventDefault();const identity=$('email').value.trim().toLowerCase(),password=$('password').value,button=$('authSubmit');button.disabled=true;setAuthStatus('Signing in…');
       try{const email=identity.includes('@')?identity:identity+'@users.chatspace.invalid';const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;if(!data.user?.email_confirmed_at)throw new Error('This account is not active. Ask the ChatSpace owner for help.');}
-      catch(err){const message=String(err.message||'');setAuthStatus(message.toLowerCase().includes('banned')?'Your account is waiting for owner approval.':(message||'Something went wrong. Please try again.'),'error');}finally{button.disabled=false;}
+      catch(err){const message=String(err.message||'');setAuthStatus(message.toLowerCase().includes('banned')?'This account is temporarily unavailable. Contact the ChatSpace admin.':(message||'Something went wrong. Please try again.'),'error');}finally{button.disabled=false;}
     });
     $('requestAccessBtn').addEventListener('click',openRequestAccessModal);
     function openRequestAccessModal(){
-      $('modalRoot').innerHTML=`<div class="modal-backdrop" id="requestAccessBackdrop"><div class="modal"><div class="modal-head"><h2>Request to join</h2><button class="icon-btn" id="closeRequestAccess" type="button">×</button></div><p class="modal-copy">Create your own username and password, then enter the 4-digit code shared by your group. Your account stays locked until the owner approves it.</p><form id="requestAccessForm"><div class="field"><label for="requestDisplayName">YOUR DISPLAY NAME</label><input id="requestDisplayName" maxlength="40" minlength="2" required autocomplete="name" placeholder="Your name"></div><div class="field"><label for="requestUsername">CHOOSE A USERNAME</label><input id="requestUsername" maxlength="20" minlength="3" pattern="[a-z0-9_]{3,20}" required autocomplete="username" placeholder="your_username"></div><div class="field"><label for="requestPassword">CREATE A PASSWORD</label><input id="requestPassword" type="password" minlength="12" maxlength="128" required autocomplete="new-password" placeholder="At least 12 characters"></div><div class="field"><label for="requestInviteCode">GROUP INVITATION CODE</label><input id="requestInviteCode" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required placeholder="4-digit code"></div><div class="status" id="requestAccessStatus"></div><button class="btn primary" id="submitAccessRequest" type="submit" style="width:100%">Send approval request ↗</button></form></div></div>`;
-      const close=()=>closeModal();$('closeRequestAccess').addEventListener('click',close);
-      $('requestAccessBackdrop').addEventListener('click',e=>{if(e.target.id==='requestAccessBackdrop')close();});
-      $('requestInviteCode').addEventListener('input',e=>e.target.value=e.target.value.replace(/\\D/g,'').slice(0,4));
+      $('modalRoot').innerHTML='<div class="modal-backdrop" id="requestAccessBackdrop"><div class="modal"><div class="modal-head"><h2>Create your ChatSpace account</h2><button class="icon-btn" id="closeRequestAccess" type="button">×</button></div><p class="modal-copy">Choose a display name, username and password. No invitation or owner approval is needed.</p><form id="requestAccessForm"><div class="field"><label for="requestDisplayName">DISPLAY NAME</label><input id="requestDisplayName" maxlength="40" minlength="2" required autocomplete="name" placeholder="Your name"></div><div class="field"><label for="requestUsername">USERNAME</label><input id="requestUsername" maxlength="20" minlength="3" pattern="[a-z0-9_]{3,20}" required autocomplete="username" placeholder="your_username"></div><div class="field"><label for="requestPassword">PASSWORD</label><input id="requestPassword" type="password" minlength="12" maxlength="128" required autocomplete="new-password" placeholder="At least 12 characters"></div><div class="status" id="requestAccessStatus"></div><button class="btn primary" id="submitAccessRequest" type="submit" style="width:100%">Create account ↗</button></form></div></div>';
+      $('closeRequestAccess').addEventListener('click',closeModal);$('requestAccessBackdrop').addEventListener('click',e=>{if(e.target.id==='requestAccessBackdrop')closeModal();});
       $('requestUsername').addEventListener('input',e=>e.target.value=e.target.value.toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,20));
       $('requestAccessForm').addEventListener('submit',async e=>{
-        e.preventDefault();const button=$('submitAccessRequest');button.disabled=true;button.textContent='Submitting…';
+        e.preventDefault();const button=$('submitAccessRequest');button.disabled=true;button.textContent='Creating account…';
         try{
-          const body={display_name:$('requestDisplayName').value.trim(),username:$('requestUsername').value.trim(),password:$('requestPassword').value,invite_code:$('requestInviteCode').value.trim()};
-          const {data,error}=await db.functions.invoke('request-chatspace-access',{body});
-          if(error)throw error;if(data?.error)throw new Error(data.error);
-          $('requestAccessStatus').className='status good';$('requestAccessStatus').textContent=data?.message||'Request submitted. Wait for owner approval.';
-          $('submitAccessRequest').classList.add('hidden');
+          const body={display_name:$('requestDisplayName').value.trim(),username:$('requestUsername').value.trim(),password:$('requestPassword').value};
+          const {data,error}=await db.functions.invoke('request-chatspace-access',{body});if(error)throw error;if(data?.error)throw new Error(data.error);
+          $('requestAccessStatus').className='status good';$('requestAccessStatus').textContent=data?.message||'Account created. You can now log in.';button.classList.add('hidden');
         }catch(err){
-          let message=err?.message||'Could not submit your request.';
-          try{
-            const response=err?.context;
-            if(response&&typeof response.clone==='function'){
-              const payload=await response.clone().json();
-              if(payload?.error)message=payload.error;
-              else if(payload?.message)message=payload.message;
-            }
-          }catch(_){}
-          $('requestAccessStatus').className='status error';
-          $('requestAccessStatus').textContent=message;
-          button.disabled=false;button.textContent='Try again ↗';
+          let message=err?.message||'Could not create your account.';try{const response=err?.context;if(response&&typeof response.clone==='function'){const payload=await response.clone().json();if(payload?.error)message=payload.error;}}catch(_){}
+          $('requestAccessStatus').className='status error';$('requestAccessStatus').textContent=message;button.disabled=false;button.textContent='Try again ↗';
         }
       });
     }
@@ -548,13 +534,14 @@
     async function handleSession(session){
       if(!session?.user){state.user=null;state.profile=null;$('authScreen').classList.remove('hidden');$('appScreen').classList.add('hidden');return;}
       if(!session.user.email_confirmed_at){await db.auth.signOut();$('authScreen').classList.remove('hidden');$('appScreen').classList.add('hidden');setAuthStatus('Please verify your email before using ChatSpace.','error');return;}
-      state.user=session.user;
       const {data:gateProfile,error:gateError}=await db.from('profiles').select('approval_status').eq('id',session.user.id).maybeSingle();
       if(gateError||!gateProfile||gateProfile.approval_status!=='approved'){
-        await db.auth.signOut();state.user=null;$('authScreen').classList.remove('hidden');$('appScreen').classList.add('hidden');
-        setAuthStatus(gateProfile?.approval_status==='rejected'?'Your access request was not approved. Contact the group owner.':'Your account is waiting for owner approval.','error');return;
+        await db.auth.signOut();state.user=null;state.profile=null;$('authScreen').classList.remove('hidden');$('appScreen').classList.add('hidden');
+        const reason=gateError?'Could not verify your account. Please try again.':gateProfile?.approval_status==='rejected'?'This account was not approved. Contact the ChatSpace admin.':'This account is waiting for approval. Contact the ChatSpace admin.';
+        setAuthStatus(reason,'error');return;
       }
-      $('authScreen').classList.add('hidden');$('appScreen').classList.remove('hidden');await loadWorkspace();if(state.profile?.must_change_password)openRequiredPasswordChangeModal();setupGlobalPresence();setupGlobalNotifications();
+      state.user=session.user;
+      $('authScreen').classList.add('hidden');$('appScreen').classList.remove('hidden');await loadWorkspace();if(state.profile?.must_change_password)openRequiredPasswordChangeModal();setupGlobalPresence();setupGlobalNotifications();setupGlobalCallInbox();warmCallIceServers();
     }
 
 
@@ -635,10 +622,33 @@
     $('publishStatusBtn').addEventListener('click',publishStatus);
     $('statusComposerInput').addEventListener('input',()=>{$('statusCharCount').textContent=$('statusComposerInput').value.length+' / 500';});
 
+    async function showMyContactCode(){
+      const {data,error}=await db.rpc('create_contact_code');if(error){showToast('Could not create a contact code: '+error.message,true);return;}
+      const item=Array.isArray(data)?data[0]:data;if(!item?.contact_code){showToast('No contact code was returned.',true);return;}
+      $('modalRoot').innerHTML='<div class="modal-backdrop"><div class="modal"><div class="modal-head"><h2>Your contact code</h2><button class="icon-btn" id="closeContactCode">×</button></div><p class="modal-copy">Share this 8-digit code with someone you want to add. It expires in 12 hours.</p><div style="font-size:32px;font-weight:800;letter-spacing:7px;text-align:center;padding:22px 8px" id="contactCodeValue">'+escapeHTML(item.contact_code)+'</div><p class="tiny muted" style="text-align:center">Expires '+new Date(item.expires_at).toLocaleString()+'</p><button class="btn primary" id="copyContactCode" style="width:100%">Copy code</button></div></div>';
+      $('closeContactCode').addEventListener('click',closeModal);$('copyContactCode').addEventListener('click',()=>copyText(item.contact_code));
+    }
+    function openAddContactModal(){
+      $('modalRoot').innerHTML='<div class="modal-backdrop" id="addContactBackdrop"><div class="modal"><div class="modal-head"><h2>Add a contact</h2><button class="icon-btn" id="closeAddContact">×</button></div><p class="modal-copy">Enter the 8-digit code shared by the other person. Codes expire after 12 hours.</p><form id="addContactForm"><div class="field"><label for="contactCodeInput">8-DIGIT CONTACT CODE</label><input id="contactCodeInput" inputmode="numeric" maxlength="8" pattern="[0-9]{8}" required placeholder="00000000"></div><div class="status" id="addContactStatus"></div><button class="btn primary" id="submitContactCode" style="width:100%">Add contact</button></form></div></div>';
+      $('closeAddContact').addEventListener('click',closeModal);$('contactCodeInput').addEventListener('input',e=>e.target.value=e.target.value.replace(/\D/g,'').slice(0,8));
+      $('addContactForm').addEventListener('submit',async e=>{e.preventDefault();const button=$('submitContactCode');button.disabled=true;const {data,error}=await db.rpc('add_contact_by_code',{p_code:$('contactCodeInput').value});button.disabled=false;if(error){$('addContactStatus').className='status error';$('addContactStatus').textContent=error.message;return;}if(!data?.success){$('addContactStatus').className='status error';$('addContactStatus').textContent=data?.message||'Could not add that contact.';return;}closeModal();showToast('Added '+(data.display_name||'contact')+' to your contacts.');});
+    }
+    function openRecommendationModal(){
+      $('modalRoot').innerHTML='<div class="modal-backdrop" id="recommendBackdrop"><div class="modal"><div class="modal-head"><h2>Send a recommendation</h2><button class="icon-btn" id="closeRecommend">×</button></div><p class="modal-copy">Share an idea for improving ChatSpace. Only the admin can see your submission.</p><form id="recommendForm"><div class="field"><label for="recommendText">YOUR RECOMMENDATION</label><textarea id="recommendText" rows="5" maxlength="1500" minlength="5" required placeholder="What should we improve or add?"></textarea></div><div class="status" id="recommendStatus"></div><button class="btn primary" id="submitRecommend" style="width:100%">Send recommendation</button></form></div></div>';
+      $('closeRecommend').addEventListener('click',closeModal);$('recommendForm').addEventListener('submit',async e=>{e.preventDefault();const button=$('submitRecommend');button.disabled=true;const {error}=await db.from('chat_recommendations').insert({user_id:state.user.id,message:$('recommendText').value.trim()});button.disabled=false;if(error){$('recommendStatus').className='status error';$('recommendStatus').textContent=error.message;return;}closeModal();showToast('Recommendation sent privately to the admin.');});
+    }
+    async function openAdminRecommendations(){
+      const {data,error}=await db.from('chat_recommendations').select('id,user_id,message,created_at,status,profiles(display_name,username)').order('created_at',{ascending:false}).limit(100);if(error){showToast('Could not load recommendations: '+error.message,true);return;}
+      const rows=(data||[]).map(r=>'<div class="person-picker" style="align-items:flex-start"><div class="person-meta"><strong>'+escapeHTML(r.profiles?.display_name||'ChatSpace user')+' · @'+escapeHTML(r.profiles?.username||'member')+'</strong><small>'+new Date(r.created_at).toLocaleString()+' · '+escapeHTML(r.status)+'</small><p style="white-space:pre-wrap;margin:8px 0">'+escapeHTML(r.message)+'</p></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn primary" data-recommend-message="'+r.user_id+'">Message</button><button class="btn" data-recommend-reviewed="'+r.id+'">Mark reviewed</button></div></div>').join('');
+      $('modalRoot').innerHTML='<div class="modal-backdrop" id="adminRecommendationsBackdrop"><div class="modal" style="max-width:720px"><div class="modal-head"><h2>Recommendations</h2><button class="icon-btn" id="closeAdminRecommendations">×</button></div><p class="modal-copy">Private suggestions sent by ChatSpace users.</p><div>'+(rows||'<p class="muted">No recommendations yet.</p>')+'</div></div></div>';
+      $('closeAdminRecommendations').addEventListener('click',closeModal);$('modalRoot').querySelectorAll('[data-recommend-message]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.recommendMessage;closeModal();startDirect(id);}));
+      $('modalRoot').querySelectorAll('[data-recommend-reviewed]').forEach(b=>b.addEventListener('click',async()=>{const {error}=await db.from('chat_recommendations').update({status:'reviewed'}).eq('id',b.dataset.recommendReviewed);if(error){showToast(error.message,true);return;}showToast('Marked as reviewed.');openAdminRecommendations();}));
+    }
+
     async function loadWorkspace(){
       if(!state.user)return;
       const {data:profile,error}=await db.from('profiles').select('id,username,display_name,avatar_url,bio,must_change_password,approval_status,role,created_at').eq('id',state.user.id).maybeSingle();
-      if(error){showToast('Profile error: '+error.message,true);return;}if(!profile){showToast('Your profile is still being prepared. Refresh in a moment.',true);return;}const {data:myContact}=await db.from('chat_contact_details').select('phone_number').eq('user_id',state.user.id).maybeSingle();state.profile={...profile,phone_number:myContact?.phone_number||''};$('adminCreateBtn').classList.toggle('hidden',profile.role!=='owner');$('adminManageBtn').classList.toggle('hidden',profile.role!=='owner');updateMyIdentity();
+      if(error){showToast('Profile error: '+error.message,true);return;}if(!profile){showToast('Your profile is still being prepared. Refresh in a moment.',true);return;}const {data:myContact}=await db.from('chat_contact_details').select('phone_number').eq('user_id',state.user.id).maybeSingle();state.profile={...profile,phone_number:myContact?.phone_number||''};$('adminCreateBtn').classList.toggle('hidden',profile.role!=='owner');$('adminManageBtn').classList.toggle('hidden',profile.role!=='owner');$('adminRecommendationsBtn')?.classList.toggle('hidden',profile.role!=='owner');updateMyIdentity();
       const {data:memberships,error:membershipError}=await db.from('group_members').select('group_id,role').eq('user_id',state.user.id);if(membershipError){showToast('Could not load groups: '+membershipError.message,true);return;}
       const groupIds=(memberships||[]).map(x=>x.group_id),roleMap=new Map((memberships||[]).map(x=>[x.group_id,x.role]));
       const {data:groups,error:groupsError}=groupIds.length?await db.from('chat_groups').select('id,name,description,created_by,created_at').in('id',groupIds).order('created_at',{ascending:false}):{data:[],error:null};
@@ -682,8 +692,8 @@
     $('conversationSearch').addEventListener('input',renderSidebar);
 
     function renderWelcome(){
-      $('chatView').classList.add('hidden');$('welcomeState').classList.remove('hidden');$('welcomeTitle').textContent=state.groups.length||state.dms.length?'Pick up where you left off.':'Your ChatSpace is ready.';$('welcomeText').textContent=state.groups.length||state.dms.length?'Choose a conversation on the left or start a new private chat.':'Create your first group or enter a group code shared by your owner.';
-      $('welcomeActions').innerHTML=`<button class="btn primary" id="welcomeNewChat" type="button">Start a chat</button>${state.profile?.role==='owner'?'<button class="btn" id="welcomeCreateGroup" type="button">Create a group</button>':'<button class="btn" id="welcomeJoinGroup" type="button">Join with a code</button>'}`;
+      $('chatView').classList.add('hidden');$('welcomeState').classList.remove('hidden');$('welcomeTitle').textContent=state.groups.length||state.dms.length?'Pick up where you left off.':'Your ChatSpace is ready.';$('welcomeText').textContent=state.groups.length||state.dms.length?'Choose a conversation on the left or start a new private chat.':'Create a group, add contacts or join a group with a code.';
+      $('welcomeActions').innerHTML='<button class="btn primary" id="welcomeNewChat" type="button">Start a chat</button><button class="btn" id="welcomeCreateGroup" type="button">Create a group</button><button class="btn" id="welcomeJoinGroup" type="button">Join with a code</button>';
       $('welcomeNewChat').addEventListener('click',openNewChatModal);const c=$('welcomeCreateGroup');if(c)c.addEventListener('click',openCreateGroupModal);const j=$('welcomeJoinGroup');if(j)j.addEventListener('click',openJoinGroupModal);
     }
     async function clearActive(){if(state.channel){await db.removeChannel(state.channel);state.channel=null;}if(state.callChannel){await db.removeChannel(state.callChannel);state.callChannel=null;}if(state.callInboxChannel){await db.removeChannel(state.callInboxChannel);state.callInboxChannel=null;}state.active=null;state.messages=[];state.reactions=[];}
@@ -696,8 +706,8 @@
         $('groupCodeBtn').addEventListener('click',()=>rotateGroupCode(item));$('chatOptionsBtn').addEventListener('click',openChatOptions);$('detailsBtn').addEventListener('click',loadDetails);
         await loadGroupMessages();
       }else{
-        const peer=item.peer;$('headerTitle').textContent=peer.display_name||'Chat member';$('headerSubtitle').textContent=state.online.has(peer.id)?'● Online':'Private conversation';$('chatAvatar').innerHTML=peer.avatar_url?`<img src="${escapeHTML(peer.avatar_url)}" alt="">`:escapeHTML(initials(peer.display_name));$('headerActions').innerHTML='<button class="icon-btn" id="chatSearchToggle" title="Search messages">⌕</button><button class="icon-btn" id="pinnedBtn" title="Pinned messages">📌</button><button class="icon-btn" id="chatOptionsBtn" title="Chat settings">⋯</button><button class="icon-btn" id="detailsBtn" title="Contact details">ⓘ</button>';$('chatOptionsBtn').addEventListener('click',openChatOptions);$('detailsBtn').addEventListener('click',loadDetails);
-        await loadDirectMessages();
+        const peer=item.peer;$('headerTitle').textContent=peer.display_name||'Chat member';$('headerSubtitle').textContent=state.online.has(peer.id)?'● Online':'Private conversation';$('chatAvatar').innerHTML=peer.avatar_url?`<img src="${escapeHTML(peer.avatar_url)}" alt="">`:escapeHTML(initials(peer.display_name));$('headerActions').innerHTML='<button class="icon-btn" id="voiceCallBtn" title="Voice call">☎</button><button class="icon-btn" id="videoCallBtn" title="Video call">▣</button><button class="icon-btn" id="chatSearchToggle" title="Search messages">⌕</button><button class="icon-btn" id="pinnedBtn" title="Pinned messages">📌</button><button class="icon-btn" id="chatOptionsBtn" title="Chat settings">⋯</button><button class="icon-btn" id="detailsBtn" title="Contact details">ⓘ</button>';$('voiceCallBtn').addEventListener('click',()=>startCall('audio'));$('videoCallBtn').addEventListener('click',()=>startCall('video'));$('chatOptionsBtn').addEventListener('click',openChatOptions);$('detailsBtn').addEventListener('click',loadDetails);
+        await loadDirectMessages();setupCallSignals(item);
       }
       $('pinnedBtn').addEventListener('click',openPinnedMessages);await loadPinnedMessages();
       $('pinnedBar').onclick=openPinnedMessages;
@@ -861,19 +871,17 @@
     async function openNewChatModal(){
       const {data:people,error}=await db.rpc('get_chatspace_contacts');
       if(error){showToast('Could not load contacts: '+error.message,true);return;}
-      const groupIds=state.groups.map(g=>g.id);let allowedIds=new Set();
-      if(groupIds.length){const {data:members, error:memberError}=await db.from('group_members').select('user_id').in('group_id',groupIds);if(memberError){showToast('Could not check chat access: '+memberError.message,true);return;}allowedIds=new Set((members||[]).map(m=>m.user_id));}
       const contacts=(people||[]).filter(p=>p.id!==state.user.id);
-      const content=contacts.length?contacts.map(p=>{const canMessage=allowedIds.has(p.id);return '<div class="person-picker">'+avatarMarkup(p)+'<div class="person-meta"><strong>'+escapeHTML(p.display_name)+'</strong><small>@'+escapeHTML(p.username||'member')+(p.phone_number?' · ☎ '+escapeHTML(p.phone_number):' · No phone number added')+'</small></div>'+(canMessage?'<button class="btn primary" data-start-dm="'+p.id+'">Message</button>':'<span class="tiny muted">Contact</span>')+'</div>';}).join(''):'<div class="empty-state"><div class="empty-symbol">☺</div><h2>No other members yet</h2><p>Approved ChatSpace members will appear here.</p></div>';
-      $('modalRoot').innerHTML=`<div class="modal-backdrop" id="newChatBackdrop"><div class="modal"><div class="modal-head"><h2>ChatSpace contacts</h2><button class="icon-btn" id="closeNewChat">×</button></div><p class="modal-copy">All approved ChatSpace members appear here. Phone numbers are visible to all approved members. You can message people who share one of your groups.</p><div class="field"><label for="peopleSearch">SEARCH CONTACTS</label><input id="peopleSearch" placeholder="Search names, usernames or phone numbers…"></div><div id="peoplePicker">${content}</div></div></div>`;
-      $('closeNewChat').addEventListener('click',closeModal);$('newChatBackdrop').addEventListener('click',e=>{if(e.target.id==='newChatBackdrop')closeModal();});$('modalRoot').querySelectorAll('[data-start-dm]').forEach(b=>b.addEventListener('click',()=>startDirect(b.dataset.startDm)));
-      $('peopleSearch').addEventListener('input',()=>{const q=$('peopleSearch').value.toLowerCase();$('peoplePicker').querySelectorAll('.person-picker').forEach(row=>row.classList.toggle('hidden',!row.textContent.toLowerCase().includes(q)));});
+      const content=contacts.length?contacts.map(p=>'<div class="person-picker">'+avatarMarkup(p)+'<div class="person-meta"><strong>'+escapeHTML(p.display_name)+'</strong><small>@'+escapeHTML(p.username||'member')+(p.phone_number?' · ☎ '+escapeHTML(p.phone_number):'')+'</small></div><button class="btn primary" data-start-dm="'+p.id+'">Message</button></div>').join(''):'<div class="empty-state"><div class="empty-symbol">☺</div><h2>No contacts yet</h2><p>Add someone using their 8-digit contact code.</p></div>';
+      $('modalRoot').innerHTML='<div class="modal-backdrop" id="newChatBackdrop"><div class="modal"><div class="modal-head"><h2>Your contacts</h2><button class="icon-btn" id="closeNewChat">×</button></div><p class="modal-copy">Only people you have added with a contact code appear here.</p><div id="peoplePicker">'+content+'</div></div></div>';
+      $('closeNewChat').addEventListener('click',closeModal);$('newChatBackdrop').addEventListener('click',e=>{if(e.target.id==='newChatBackdrop')closeModal();});
+      $('modalRoot').querySelectorAll('[data-start-dm]').forEach(b=>b.addEventListener('click',()=>startDirect(b.dataset.startDm)));
     }
     async function startDirect(otherUserId){const button=document.querySelector(`[data-start-dm="${otherUserId}"]`);if(button)button.disabled=true;const {data,error}=await db.rpc('open_direct_conversation',{p_other_user:otherUserId});if(error){showToast(error.message,true);if(button)button.disabled=false;return;}closeModal();await loadDirectConversations();const dm=state.dms.find(d=>d.id===data);if(dm)await openConversation({kind:'dm',...dm});else{await loadDirectConversations();const found=state.dms.find(d=>d.peerId===otherUserId);if(found)await openConversation({kind:'dm',...found});}renderSidebar();}
 
-    function openCreateGroupModal(){if(state.profile?.role!=='owner'){showToast('Only the owner can create a new group.',true);return;}$('modalRoot').innerHTML=`<div class="modal-backdrop" id="groupBackdrop"><div class="modal"><div class="modal-head"><h2>Create a group</h2><button class="icon-btn" id="closeGroup">×</button></div><p class="modal-copy">Start another private group. You'll receive a new four-digit join code to share with friends.</p><form id="createGroupForm"><div class="field"><label for="groupNameInput">GROUP NAME</label><input id="groupNameInput" maxlength="50" minlength="2" required value="ChatSpace Lounge"></div><button class="btn primary" style="width:100%" type="submit">Create group ↗</button></form></div></div>`;$('closeGroup').addEventListener('click',closeModal);$('createGroupForm').addEventListener('submit',async e=>{e.preventDefault();const button=e.submitter;button.disabled=true;const {data,error}=await db.rpc('create_group_with_code',{p_name:$('groupNameInput').value.trim()});button.disabled=false;if(error){showToast(error.message,true);return;}const r=Array.isArray(data)?data[0]:data;closeModal();await loadWorkspace();showCodeModal(r.join_code,r.expires_at,25,'Your group is ready');});}
-    function openJoinGroupModal(){ $('modalRoot').innerHTML=`<div class="modal-backdrop" id="joinBackdrop"><div class="modal"><div class="modal-head"><h2>Join a group</h2><button class="icon-btn" id="closeJoin">×</button></div><p class="modal-copy">Enter the four-digit code shared by your group owner. You need an account created by the owner first.</p><form id="joinForm"><div class="field"><label for="joinCodeInput">FOUR-DIGIT CODE</label><input id="joinCodeInput" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="one-time-code" placeholder="0000" required></div><button class="btn primary" style="width:100%" type="submit">Join group ↗</button></form></div></div>`;$('closeJoin').addEventListener('click',closeModal);$('joinCodeInput').addEventListener('input',e=>e.target.value=e.target.value.replace(/\D/g,'').slice(0,4));$('joinForm').addEventListener('submit',async e=>{e.preventDefault();const button=e.submitter;button.disabled=true;const {data,error}=await db.rpc('join_group_with_code',{p_code:$('joinCodeInput').value});button.disabled=false;if(error){showToast(error.message,true);return;}if(!data?.success){showToast(data?.message||'Could not join group.',true);return;}closeModal();showToast(data.already_member?'You are already a member.':'Welcome to '+data.group_name+'!');await loadWorkspace();});}
-    $('newChatBtn').addEventListener('click',openNewChatModal);$('welcomeNewChat')?.addEventListener('click',openNewChatModal);$('newGroupBtn').addEventListener('click',openCreateGroupModal);$('welcomeJoinGroup')?.addEventListener('click',openJoinGroupModal);$('welcomeCreateGroup')?.addEventListener('click',openCreateGroupModal);
+    function openCreateGroupModal(){$('modalRoot').innerHTML=`<div class="modal-backdrop" id="groupBackdrop"><div class="modal"><div class="modal-head"><h2>Create a group</h2><button class="icon-btn" id="closeGroup">×</button></div><p class="modal-copy">Start another private group. You'll receive a new four-digit join code to share with friends.</p><form id="createGroupForm"><div class="field"><label for="groupNameInput">GROUP NAME</label><input id="groupNameInput" maxlength="50" minlength="2" required value="ChatSpace Lounge"></div><button class="btn primary" style="width:100%" type="submit">Create group ↗</button></form></div></div>`;$('closeGroup').addEventListener('click',closeModal);$('createGroupForm').addEventListener('submit',async e=>{e.preventDefault();const button=e.submitter;button.disabled=true;const {data,error}=await db.rpc('create_group_with_code',{p_name:$('groupNameInput').value.trim()});button.disabled=false;if(error){showToast(error.message,true);return;}const r=Array.isArray(data)?data[0]:data;closeModal();await loadWorkspace();showCodeModal(r.join_code,r.expires_at,25,'Your group is ready');});}
+    function openJoinGroupModal(){ $('modalRoot').innerHTML=`<div class="modal-backdrop" id="joinBackdrop"><div class="modal"><div class="modal-head"><h2>Join a group</h2><button class="icon-btn" id="closeJoin">×</button></div><p class="modal-copy">Enter the four-digit code shared by a group member. Create your own ChatSpace account first if you do not already have one.</p><form id="joinForm"><div class="field"><label for="joinCodeInput">FOUR-DIGIT CODE</label><input id="joinCodeInput" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="one-time-code" placeholder="0000" required></div><button class="btn primary" style="width:100%" type="submit">Join group ↗</button></form></div></div>`;$('closeJoin').addEventListener('click',closeModal);$('joinCodeInput').addEventListener('input',e=>e.target.value=e.target.value.replace(/\D/g,'').slice(0,4));$('joinForm').addEventListener('submit',async e=>{e.preventDefault();const button=e.submitter;button.disabled=true;const {data,error}=await db.rpc('join_group_with_code',{p_code:$('joinCodeInput').value});button.disabled=false;if(error){showToast(error.message,true);return;}if(!data?.success){showToast(data?.message||'Could not join group.',true);return;}closeModal();showToast(data.already_member?'You are already a member.':'Welcome to '+data.group_name+'!');await loadWorkspace();});}
+    $('newChatBtn').addEventListener('click',openNewChatModal);$('welcomeNewChat')?.addEventListener('click',openNewChatModal);$('newGroupBtn').addEventListener('click',openCreateGroupModal);$('welcomeJoinGroup')?.addEventListener('click',openJoinGroupModal);$('welcomeCreateGroup')?.addEventListener('click',openCreateGroupModal);$('myContactCodeBtn').addEventListener('click',showMyContactCode);$('addContactBtn').addEventListener('click',openAddContactModal);$('recommendBtn').addEventListener('click',openRecommendationModal);$('adminRecommendationsBtn').addEventListener('click',openAdminRecommendations);
     $('profileBtn').addEventListener('click',openProfileModal);
     function openProfileModal(){
  const avatar=state.profile.avatar_url||'';
@@ -926,8 +934,26 @@
       $('endCallBtn').onclick=()=>endCall(true);
       if(kind==='audio')$('toggleCallCamera').classList.add('hidden');
     }
-    function attachCallPeer(call){
-      const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]});
+    let callIceCache=null;
+    const FALLBACK_ICE_SERVERS=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}];
+    async function getCallIceServers(showFallbackNotice=false){
+      if(callIceCache&&callIceCache.expiresAt>Date.now()+10*60*1000)return callIceCache.servers;
+      try{
+        const {data,error}=await db.functions.invoke('chatspace-turn-manager',{body:{action:'issue',region:'asia'}});
+        if(error)throw error;
+        if(!data?.success||!Array.isArray(data.iceServers)||!data.iceServers.some(server=>String(server?.urls||'').startsWith('turn')))throw new Error(data?.error||'TURN provider returned no relay servers.');
+        const lifetime=Math.max(60,Number(data.expiresInSeconds)||14400);
+        callIceCache={servers:data.iceServers,expiresAt:Date.now()+(lifetime-600)*1000};
+        return callIceCache.servers;
+      }catch(error){
+        console.warn('ChatSpace TURN unavailable; using STUN fallback.',error);
+        if(showFallbackNotice)showToast('Relay calling is not configured yet. Trying a direct connection instead.',true);
+        return FALLBACK_ICE_SERVERS;
+      }
+    }
+    function warmCallIceServers(){if(state.user)getCallIceServers(false).catch(()=>{});}
+    function attachCallPeer(call,iceServers=FALLBACK_ICE_SERVERS){
+      const pc=new RTCPeerConnection({iceServers});
       call.pc=pc;
       pc.onicecandidate=event=>{if(event.candidate)sendCallSignal('ice',event.candidate.toJSON()).catch(e=>showToast('Call network signal failed: '+e.message,true));};
       pc.ontrack=event=>{const video=$('remoteCallVideo');if(video)video.srcObject=event.streams[0];};
@@ -939,10 +965,11 @@
       if(!navigator.mediaDevices?.getUserMedia){showToast('Calls need camera/microphone permission on HTTPS.',true);return;}
       const peer=state.active.peer;
       try{
+        const iceServers=await getCallIceServers(true);
         const stream=await navigator.mediaDevices.getUserMedia({audio:true,video:kind==='video'});
         state.call={id:crypto.randomUUID(),peerId:peer.id,kind,stream,pc:null,initiator:true,remoteDescription:false};
         showCallScreen(kind,peer.display_name||'Contact');$('localCallVideo').srcObject=stream;
-        const pc=attachCallPeer(state.call);stream.getTracks().forEach(track=>pc.addTrack(track,stream));
+        const pc=attachCallPeer(state.call,iceServers);stream.getTracks().forEach(track=>pc.addTrack(track,stream));
         const offer=await pc.createOffer();await pc.setLocalDescription(offer);
         await sendCallSignal('offer',{...pc.localDescription.toJSON(),kind});
       }catch(error){showToast('Could not start call: '+(error.message||'Check permissions and try again.'),true);await endCall(false);}
@@ -951,10 +978,11 @@
       const peer=state.active?.peer;if(!peer)return;
       try{
         const kind=signal.payload?.kind==='video'?'video':'audio';
+        const iceServers=await getCallIceServers(true);
         const stream=await navigator.mediaDevices.getUserMedia({audio:true,video:kind==='video'});
         state.call={id:signal.call_id,peerId:signal.from_user,kind,stream,pc:null,initiator:false,remoteDescription:false};
         showCallScreen(kind,peer.display_name||'Contact');$('localCallVideo').srcObject=stream;
-        const pc=attachCallPeer(state.call);stream.getTracks().forEach(track=>pc.addTrack(track,stream));
+        const pc=attachCallPeer(state.call,iceServers);stream.getTracks().forEach(track=>pc.addTrack(track,stream));
         await pc.setRemoteDescription(new RTCSessionDescription({type:signal.payload.type,sdp:signal.payload.sdp}));
         state.call.remoteDescription=true;state.callIceQueue=[];await applyCallIceRows(signal.call_id,pc);
         const answer=await pc.createAnswer();await pc.setLocalDescription(answer);await sendCallSignal('answer',pc.localDescription.toJSON());
