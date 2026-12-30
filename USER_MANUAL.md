@@ -127,15 +127,11 @@ If someone is bothering you:
 
 Only the admin team can review submitted account reports. If you feel unsafe, tell a trusted adult as well.
 
-## 12. Send a recommendation
-
-Use the recommendation option if you have an idea for improving ChatSpace. Recommendations are sent privately to the admin.
-
-## 13. Admin tools
+## 12. Admin tools
 
 Admin-only controls are visible only to the ChatSpace owner/admin account. Depending on your role, these may include:
 
-- **Recommendations** — read suggestions and message the person who sent one.
+- **Recommendations** — review suggestions that have been submitted and message the person who sent one.
 - **Account reports** — review reports and update their status.
 - **Manage accounts** — view and manage member accounts.
 - **Add a member** — available from the **＋** menu for the owner/admin.
