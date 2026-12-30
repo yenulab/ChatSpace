@@ -344,7 +344,7 @@
     const state = {
       user:null, profile:null, groups:[], members:[], dms:[], active:null, messages:[], reactions:[], preferences:[], bookmarks:[], messageSearch:'', passwordGateOpen:false, notificationChannel:null, presenceChannel:null,
       channel:null, filter:'all', peerReadAt:null, replyTo:null, typingTimer:null, toastTimer:null,
-      signedUrls:new Map(), mediaRecorder:null, mediaChunks:[], online:new Set(), groupMembers:[], page:"chats", statuses:[], pinnedMessages:[], callChannel:null, callInboxChannel:null, call:null, callIceQueue:[]
+      signedUrls:new Map(), mediaRecorder:null, mediaChunks:[], online:new Set(), groupMembers:[], page:"chats", statuses:[], pinnedMessages:[], callChannel:null, callInboxChannel:null, call:null, callIceQueue:[], incomingCallSignalId:null
     };
     const EMOJIS = ['❤️','😂','👍','😮','😢','🔥','🎉','🙏'];
     let authMode='login';
@@ -955,8 +955,24 @@
         await pc.setRemoteDescription(new RTCSessionDescription({type:signal.payload.type,sdp:signal.payload.sdp}));
         state.call.remoteDescription=true;state.callIceQueue=[];await applyCallIceRows(signal.call_id,pc);
         const answer=await pc.createAnswer();await pc.setLocalDescription(answer);await sendCallSignal('answer',pc.localDescription.toJSON());
-        await db.from('chat_call_signals').delete().eq('id',signal.id);
+        await db.from('chat_call_signals').delete().eq('id',signal.id);state.incomingCallSignalId=null;
       }catch(error){showToast('Could not answer call: '+error.message,true);await endCall(false);}
+    }
+    function showIncomingCallScreen(signal,peerName){
+      if(state.incomingCallSignalId===signal.id)return;
+      state.incomingCallSignalId=signal.id;
+      const kind=signal.payload?.kind==='video'?'video':'audio';
+      $('modalRoot').innerHTML='<div class="call-screen"><div class="call-panel" style="max-width:440px;text-align:center"><div style="font-size:46px;margin-bottom:8px">'+(kind==='video'?'▣':'☎')+'</div><div class="call-status">INCOMING '+(kind==='video'?'VIDEO':'VOICE')+' CALL</div><h2 style="font:800 28px Manrope,sans-serif;margin:10px 0 4px;color:#fff">'+escapeHTML(peerName||'ChatSpace contact')+'</h2><p style="color:#b9ccca;font-size:13px;margin:0 0 24px">Someone is calling you on ChatSpace.</p><div class="call-controls"><button id="declineIncomingCallBtn" class="call-end">Decline</button><button id="acceptIncomingCallBtn" style="background:#16a57d;color:#fff">Answer</button></div></div></div>';
+      $('acceptIncomingCallBtn').onclick=()=>acceptIncomingCall(signal);
+      $('declineIncomingCallBtn').onclick=async()=>{
+        try{
+          await db.from('chat_call_signals').insert({conversation_id:signal.conversation_id,call_id:signal.call_id,from_user:state.user.id,to_user:signal.from_user,event:'reject',payload:null,expires_at:new Date(Date.now()+10*60*1000).toISOString()});
+          await db.from('chat_call_signals').delete().eq('id',signal.id);
+          showToast('Call declined.');
+        }catch(error){showToast('Could not decline the call: '+(error.message||'Please try again.'),true);}
+        state.incomingCallSignalId=null;
+        $('modalRoot').innerHTML='';
+      };
     }
     async function handleCallSignal(signal){
       if(!signal||signal.from_user===state.user.id)return;
@@ -964,8 +980,7 @@
         if(state.call)return;
         if(state.active?.id!==signal.conversation_id)return;
         const name=state.active.peer?.display_name||'Your contact';
-        if(window.confirm(name+' is calling. Accept the '+(signal.payload?.kind==='video'?'video':'voice')+' call?'))await acceptIncomingCall(signal);
-        else {await db.from('chat_call_signals').insert({conversation_id:signal.conversation_id,call_id:signal.call_id,from_user:state.user.id,to_user:signal.from_user,event:'reject',payload:null});await db.from('chat_call_signals').delete().eq('id',signal.id);}
+        showIncomingCallScreen(signal,name);
         return;
       }
       if(!state.call&&['end','cancel','reject','busy'].includes(signal.event)){await db.from('chat_call_signals').delete().eq('call_id',signal.call_id);return;}
