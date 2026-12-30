@@ -880,7 +880,7 @@
       $('closeRecommend').addEventListener('click',closeModal);$('recommendForm').addEventListener('submit',async e=>{e.preventDefault();const button=$('submitRecommend');button.disabled=true;const {error}=await db.from('chat_recommendations').insert({user_id:state.user.id,message:$('recommendText').value.trim()});button.disabled=false;if(error){$('recommendStatus').className='status error';$('recommendStatus').textContent=error.message;return;}closeModal();showToast('Recommendation sent privately to the admin.');});
     }
     async function openAdminReports(){
-      const {data,error}=await db.from('chat_user_reports').select('id,reporter_id,reported_user_id,reason,status,created_at').order('created_at',{ascending:false}).limit(100);
+      const {data,error}=await db.from('chat_user_reports').select('id,reporter_id,reported_user_id,reason,status,created_at').in('status',['open','reviewing']).order('created_at',{ascending:false}).limit(100);
       if(error){showToast('Could not load reports: '+error.message,true);return;}
       const ids=[...new Set((data||[]).flatMap(r=>[r.reporter_id,r.reported_user_id]))];
       const {data:profiles}=ids.length?await db.from('profiles').select('id,display_name,username').in('id',ids):{data:[]};
