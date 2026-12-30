@@ -37,6 +37,7 @@ jobs:
           PY
           node --check /tmp/chatspace-module.mjs
           node --check sw.js
+          node --test tests/chatspace-smoke.test.cjs
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
