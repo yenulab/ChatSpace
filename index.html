@@ -971,7 +971,7 @@
       if(!state.call&&['end','cancel','reject','busy'].includes(signal.event)){await db.from('chat_call_signals').delete().eq('call_id',signal.call_id);return;}
       if(!state.call||signal.call_id!==state.call.id)return;
       if(signal.event==='answer'&&state.call.initiator){await state.call.pc.setRemoteDescription(new RTCSessionDescription(signal.payload));state.call.remoteDescription=true;state.callIceQueue=[];await applyCallIceRows(signal.call_id,state.call.pc);}
-      else if(signal.event==='ice'){if(state.call.remoteDescription)await state.call.pc.addIceCandidate(new RTCIceCandidate(signal.payload));else state.callIceQueue.push(signal.payload);}
+      else if(signal.event==='ice'){if(state.call.remoteDescription){try{await state.call.pc.addIceCandidate(new RTCIceCandidate(signal.payload));}catch{}}else state.callIceQueue.push(signal.payload);}
       else if(['end','cancel','reject','busy'].includes(signal.event)){showToast(signal.event==='reject'?'Call declined.':signal.event==='busy'?'Contact is busy.':'Call ended.');await endCall(false);}
     }
     async function endCall(notifyPeer){
