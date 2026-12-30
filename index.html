@@ -412,6 +412,54 @@
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
+
+/* Dedicated admin control centre */
+#appFrame.owner-mode .topbar{background:var(--shell);border-bottom-color:var(--line)}
+#appFrame.owner-mode .topbar-right{gap:8px}
+#appFrame.owner-mode .workspace-tag{background:var(--mint);color:var(--green);border:1px solid color-mix(in srgb,var(--green) 18%,transparent)}
+#appFrame.owner-mode .admin-toolbar{display:flex!important;align-items:center;justify-content:space-between;gap:20px;flex:none;padding:15px 22px;background:linear-gradient(105deg,color-mix(in srgb,var(--mint) 55%,var(--shell)),var(--shell) 70%);border-bottom:1px solid var(--line)}
+.admin-toolbar-intro{display:flex;align-items:center;gap:12px;min-width:205px}
+.admin-toolbar-icon{width:42px;height:42px;display:grid;place-items:center;flex:none;border-radius:14px;background:var(--mint);color:var(--green);font-size:21px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--green) 15%,transparent)}
+.admin-toolbar-intro>div{display:grid;gap:3px}
+.admin-toolbar-intro .eyebrow{font-size:9px;color:var(--green);letter-spacing:.13em}
+.admin-toolbar-intro strong{font:800 15px Manrope,sans-serif;letter-spacing:-.025em;color:var(--text)}
+.admin-toolbar-intro small{font-size:10px;color:var(--muted)}
+.admin-toolbar-actions{display:grid;grid-template-columns:repeat(4,minmax(125px,1fr));gap:8px;min-width:0;flex:1;max-width:790px}
+.admin-action{min-width:0;display:flex;align-items:center;gap:9px;text-align:left;padding:9px 11px;border-radius:13px;background:var(--shell);border-color:var(--line);white-space:normal}
+.admin-action:hover{border-color:color-mix(in srgb,var(--green) 40%,var(--line));background:var(--subtle)}
+.admin-action-icon{width:32px;height:32px;display:grid;place-items:center;flex:none;border-radius:10px;background:var(--mint);color:var(--green);font-size:16px}
+.admin-action>span:last-child{display:grid;gap:3px;min-width:0}
+.admin-action strong{font-size:10px;font-weight:800;white-space:nowrap}
+.admin-action small{font-size:9px;color:var(--muted);font-weight:500;white-space:nowrap}
+.admin-action-primary{background:var(--green);border-color:var(--green);color:#fff}
+.admin-action-primary:hover{background:var(--green2);border-color:var(--green2)}
+.admin-action-primary .admin-action-icon{background:rgba(255,255,255,.17);color:#fff}
+.admin-action-primary small{color:rgba(255,255,255,.78)}
+#appFrame.owner-mode .sidebar-head{background:linear-gradient(180deg,color-mix(in srgb,var(--mint) 25%,var(--side)),var(--side))}
+#appFrame.owner-mode .conversation-item.active{box-shadow:inset 3px 0 0 var(--green)}
+@media(max-width:1100px){
+ #appFrame.owner-mode .admin-toolbar{align-items:flex-start;flex-direction:column;gap:11px;padding:12px 15px}
+ .admin-toolbar-actions{width:100%;max-width:none;grid-template-columns:repeat(4,minmax(0,1fr))}
+ .admin-action{padding:8px}
+ .admin-action small{display:none}
+}
+@media(max-width:760px){
+ #appFrame.owner-mode .admin-toolbar{gap:9px;padding:10px 12px}
+ .admin-toolbar-intro{min-width:0}
+ .admin-toolbar-icon{width:34px;height:34px;border-radius:11px;font-size:17px}
+ .admin-toolbar-intro strong{font-size:13px}
+ .admin-toolbar-intro small{display:none}
+ .admin-toolbar-actions{display:flex;overflow-x:auto;padding:1px 1px 5px;scrollbar-width:none;overscroll-behavior-x:contain}
+ .admin-toolbar-actions::-webkit-scrollbar{display:none}
+ .admin-action{flex:0 0 auto;min-width:132px}
+ .admin-action small{display:block}
+ #appFrame.owner-mode .topbar-right{max-width:calc(100vw - 115px)}
+}
+@media(max-width:390px){
+ .admin-action{min-width:122px;padding:7px}
+ .admin-action-icon{width:28px;height:28px}
+}
+
 </style>
 </head>
 <body>
@@ -451,12 +499,24 @@
         <div class="topbar-left"><div class="brand"><span class="brand-mark">✦</span><span>ChatSpace</span></div><span class="workspace-tag" id="workspaceModeLabel">YOUR PRIVATE CIRCLE</span></div>
         <div class="topbar-right">
           <button class="btn hidden" id="installAppBtn" type="button">⇩ Install app</button><button class="btn updates-nav" id="updatesNavBtn" type="button" aria-label="Open Status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 9 9 0 0 0-9-9Z"/><path d="M12 7v5l3 2"/></svg><span>Status</span></button><button class="btn" id="notifyBtn" type="button">♧ Notifications</button>
-          <button class="btn hidden" id="newChatBtn" type="button">Contacts</button><button class="btn hidden" id="myContactCodeBtn" type="button">My code</button><button class="btn hidden" id="addContactBtn" type="button">Add contact</button><button class="btn hidden" id="adminRecommendationsBtn" type="button">Recommendations</button><button class="btn hidden" id="adminReportsBtn" type="button">Reports</button><button class="btn hidden" id="adminCreateBtn" type="button">＋ Add users</button><button class="btn hidden" id="adminManageBtn" type="button">♙ Manage users</button>
+          <button class="btn hidden" id="newChatBtn" type="button">Contacts</button><button class="btn hidden" id="myContactCodeBtn" type="button">My code</button><button class="btn hidden" id="addContactBtn" type="button">Add contact</button>
           <button class="icon-btn" id="themeBtn" title="Switch theme" type="button">☾</button>
           <button class="icon-btn" id="profileBtn" title="Profile settings" type="button"><span id="topAvatarText">Y</span></button>
         </div>
         <button class="quick-add-fab" id="quickAddFab" type="button" aria-label="New chat or group" title="New chat or group">＋</button>
       </header>
+      <section class="admin-toolbar hidden" id="adminToolbar" aria-label="Administration tools">
+        <div class="admin-toolbar-intro">
+          <span class="admin-toolbar-icon">✦</span>
+          <div><span class="eyebrow">CHATSPACE MANAGEMENT</span><strong>Admin control centre</strong><small>Manage your community and review activity.</small></div>
+        </div>
+        <div class="admin-toolbar-actions">
+          <button class="btn admin-action" id="adminRecommendationsBtn" type="button"><span class="admin-action-icon">✧</span><span><strong>Recommendations</strong><small>Read member ideas</small></span></button>
+          <button class="btn admin-action" id="adminReportsBtn" type="button"><span class="admin-action-icon">⚑</span><span><strong>Account reports</strong><small>Review safety reports</small></span></button>
+          <button class="btn admin-action admin-action-primary" id="adminCreateBtn" type="button"><span class="admin-action-icon">＋</span><span><strong>Add a member</strong><small>Create an account</small></span></button>
+          <button class="btn admin-action" id="adminManageBtn" type="button"><span class="admin-action-icon">♙</span><span><strong>Manage accounts</strong><small>View and manage users</small></span></button>
+        </div>
+      </section>
       <div class="app-body">
         <aside class="sidebar" id="sidebar">
           <div class="sidebar-head">
@@ -854,7 +914,7 @@
     async function loadWorkspace(){
       if(!state.user)return;
       const {data:profile,error}=await db.from('profiles').select('id,username,display_name,avatar_url,bio,must_change_password,approval_status,role,created_at').eq('id',state.user.id).maybeSingle();
-      if(error){showToast('Profile error: '+error.message,true);return;}if(!profile){showToast('Your profile is still being prepared. Refresh in a moment.',true);return;}state.profile={...profile};$('adminCreateBtn').classList.toggle('hidden',profile.role!=='owner');$('adminManageBtn').classList.toggle('hidden',profile.role!=='owner');$('adminRecommendationsBtn')?.classList.toggle('hidden',profile.role!=='owner');$('adminReportsBtn')?.classList.toggle('hidden',profile.role!=='owner');$('appFrame').classList.toggle('owner-mode',profile.role==='owner');$('workspaceModeLabel').textContent=profile.role==='owner'?'ADMIN WORKSPACE':'YOUR PRIVATE CIRCLE';updateMyIdentity();
+      if(error){showToast('Profile error: '+error.message,true);return;}if(!profile){showToast('Your profile is still being prepared. Refresh in a moment.',true);return;}state.profile={...profile};$('adminCreateBtn').classList.toggle('hidden',profile.role!=='owner');$('adminManageBtn').classList.toggle('hidden',profile.role!=='owner');$('adminRecommendationsBtn')?.classList.toggle('hidden',profile.role!=='owner');$('adminReportsBtn')?.classList.toggle('hidden',profile.role!=='owner');$('adminToolbar')?.classList.toggle('hidden',profile.role!=='owner');$('appFrame').classList.toggle('owner-mode',profile.role==='owner');$('workspaceModeLabel').textContent=profile.role==='owner'?'ADMIN WORKSPACE':'YOUR PRIVATE CIRCLE';updateMyIdentity();
       const {data:memberships,error:membershipError}=await db.from('group_members').select('group_id,role').eq('user_id',state.user.id);if(membershipError){showToast('Could not load groups: '+membershipError.message,true);return;}
       const groupIds=(memberships||[]).map(x=>x.group_id),roleMap=new Map((memberships||[]).map(x=>[x.group_id,x.role]));
       const {data:groups,error:groupsError}=groupIds.length?await db.from('chat_groups').select('id,name,description,created_by,created_at').in('id',groupIds).order('created_at',{ascending:false}):{data:[],error:null};
