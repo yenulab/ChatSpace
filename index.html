@@ -313,7 +313,7 @@
         </main>
         <aside class="right-panel" id="rightPanel"><div class="right-heading">CHAT DETAILS</div><div class="details-card"><div class="avatar">✦</div><h3>Welcome to ChatSpace</h3><p>Choose a conversation to see its details and members.</p></div></aside>
         <section class="updates-view hidden" id="updatesView">
-          <div class="updates-heading"><div><div class="eyebrow">YOUR CIRCLE, RIGHT NOW</div><h1>Updates</h1><p>Share a quick text update with people in your groups. Updates disappear after 24 hours.</p></div><button class="btn" id="refreshStatusesBtn" type="button">↻ Refresh</button></div>
+          <div class="updates-heading"><div><div class="eyebrow">YOUR CIRCLE, RIGHT NOW</div><h1>Updates</h1><p>Share a photo, video or text update with people in your groups. Updates disappear after 24 hours.</p></div><button class="btn" id="refreshStatusesBtn" type="button">↻ Refresh</button></div>
           <div class="status-composer">
             <div class="status-compose-top"><div class="avatar" id="statusComposerAvatar">Y</div><div><strong>Post a status</strong><small>Only people who share one of your groups can see it.</small></div></div>
             <textarea id="statusComposerInput" maxlength="500" rows="3" placeholder="What's happening?"></textarea><div class="field"><label for="statusMediaFile">PHOTO OR VIDEO (OPTIONAL)</label><input id="statusMediaFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"><small class="muted">One photo or video · up to 20 MB.</small></div>
@@ -344,7 +344,7 @@
     const state = {
       user:null, profile:null, groups:[], members:[], dms:[], active:null, messages:[], reactions:[], preferences:[], bookmarks:[], messageSearch:'', passwordGateOpen:false, notificationChannel:null, presenceChannel:null,
       channel:null, filter:'all', peerReadAt:null, replyTo:null, typingTimer:null, toastTimer:null,
-      signedUrls:new Map(), mediaRecorder:null, mediaChunks:[], online:new Set(), groupMembers:[], page:"chats", statuses:[], pinnedMessages:[], callChannel:null, call:null, callIceQueue:[]
+      signedUrls:new Map(), mediaRecorder:null, mediaChunks:[], online:new Set(), groupMembers:[], page:"chats", statuses:[], pinnedMessages:[], callChannel:null, callInboxChannel:null, call:null, callIceQueue:[]
     };
     const EMOJIS = ['❤️','😂','👍','😮','😢','🔥','🎉','🙏'];
     let authMode='login';
@@ -554,7 +554,7 @@
         await db.auth.signOut();state.user=null;$('authScreen').classList.remove('hidden');$('appScreen').classList.add('hidden');
         setAuthStatus(gateProfile?.approval_status==='rejected'?'Your access request was not approved. Contact the group owner.':'Your account is waiting for owner approval.','error');return;
       }
-      $('authScreen').classList.add('hidden');$('appScreen').classList.remove('hidden');await loadWorkspace();if(state.profile?.must_change_password)openRequiredPasswordChangeModal();setupGlobalPresence();setupGlobalNotifications();
+      $('authScreen').classList.add('hidden');$('appScreen').classList.remove('hidden');await loadWorkspace();if(state.profile?.must_change_password)openRequiredPasswordChangeModal();setupGlobalPresence();setupGlobalNotifications();setupGlobalCallInbox();
     }
 
 
@@ -586,7 +586,7 @@
         .order('created_at',{ascending:false}).limit(100);
       if(error){$('updatesList').innerHTML='<div class="updates-empty">Could not load updates. '+escapeHTML(error.message)+'</div>';return;}
       state.statuses=data||[];
-      renderUpdates();
+      await renderUpdates();
     }
     async function renderUpdates(){
       const rows=state.statuses||[];
@@ -686,11 +686,11 @@
       $('welcomeActions').innerHTML=`<button class="btn primary" id="welcomeNewChat" type="button">Start a chat</button>${state.profile?.role==='owner'?'<button class="btn" id="welcomeCreateGroup" type="button">Create a group</button>':'<button class="btn" id="welcomeJoinGroup" type="button">Join with a code</button>'}`;
       $('welcomeNewChat').addEventListener('click',openNewChatModal);const c=$('welcomeCreateGroup');if(c)c.addEventListener('click',openCreateGroupModal);const j=$('welcomeJoinGroup');if(j)j.addEventListener('click',openJoinGroupModal);
     }
-    async function clearActive(){if(state.channel){await db.removeChannel(state.channel);state.channel=null;}if(state.callChannel){await db.removeChannel(state.callChannel);state.callChannel=null;}state.active=null;state.messages=[];state.reactions=[];}
+    async function clearActive(){if(state.channel){await db.removeChannel(state.channel);state.channel=null;}if(state.callChannel){await db.removeChannel(state.callChannel);state.callChannel=null;}if(state.callInboxChannel){await db.removeChannel(state.callInboxChannel);state.callInboxChannel=null;}state.active=null;state.messages=[];state.reactions=[];}
     async function openConversation(item){
       showChats();
       state.messageSearch='';$('chatSearchBar').classList.add('hidden');$('chatMessageSearch').value='';$('chatSearchCount').textContent='';
-      if(state.channel){await db.removeChannel(state.channel);state.channel=null;}state.active=item;applyChatWallpaper();state.replyTo=null;state.signedUrls.clear();$('replyingBar').classList.add('hidden');$('welcomeState').classList.add('hidden');$('chatView').classList.remove('hidden');$('appFrame').classList.add('chat-open');renderSidebar();
+      if(state.channel){await db.removeChannel(state.channel);state.channel=null;}if(state.callChannel){await db.removeChannel(state.callChannel);state.callChannel=null;}state.active=item;applyChatWallpaper();state.replyTo=null;state.signedUrls.clear();$('replyingBar').classList.add('hidden');$('welcomeState').classList.add('hidden');$('chatView').classList.remove('hidden');$('appFrame').classList.add('chat-open');renderSidebar();
       if(item.kind==='group'){
         $('headerTitle').textContent=item.name;$('headerSubtitle').textContent='Private group · Live conversation';$('chatAvatar').textContent='✦';$('chatAvatar').innerHTML='✦';$('headerActions').innerHTML=`<button class="icon-btn" id="chatSearchToggle" title="Search messages">⌕</button><button class="icon-btn" id="pinnedBtn" title="Pinned messages">📌</button><button class="icon-btn" id="groupCodeBtn" title="Invite code">⌁</button><button class="icon-btn" id="chatOptionsBtn" title="Chat settings">⋯</button><button class="icon-btn" id="detailsBtn" title="Members and details">ⓘ</button>`;
         $('groupCodeBtn').addEventListener('click',()=>rotateGroupCode(item));$('chatOptionsBtn').addEventListener('click',openChatOptions);$('detailsBtn').addEventListener('click',loadDetails);
@@ -890,7 +890,7 @@
 }
 
     $('refreshBtn').addEventListener('click',async()=>{await loadWorkspace();showToast('ChatSpace refreshed.');});$('themeBtn').addEventListener('click',()=>{const dark=document.documentElement.dataset.theme!=='dark';document.documentElement.dataset.theme=dark?'dark':'light';localStorage.setItem('chatspace-theme',dark?'dark':'light');$('themeBtn').textContent=dark?'☀':'☾';});const savedTheme=localStorage.getItem('chatspace-theme')||'dark';document.documentElement.dataset.theme=savedTheme;$('themeBtn').textContent=savedTheme==='dark'?'☀':'☾';
-    $('backBtn').addEventListener('click',()=>{$('appFrame').classList.remove('chat-open');});$('detailsBtn')?.addEventListener('click',loadDetails);$('signOutBtn').addEventListener('click',async()=>{if(state.channel){await db.removeChannel(state.channel);state.channel=null;}if(state.mediaRecorder?.state==='recording')state.mediaRecorder.stop();if(state.notificationChannel){await db.removeChannel(state.notificationChannel);state.notificationChannel=null;}if(state.presenceChannel){await db.removeChannel(state.presenceChannel);state.presenceChannel=null;}state.online.clear();await db.auth.signOut();state.passwordGateOpen=false;state.active=null;state.user=null;state.profile=null;state.groups=[];state.dms=[];$('appFrame').classList.remove('chat-open');$('appScreen').classList.add('hidden');$('authScreen').classList.remove('hidden');setAuthMode('login');showToast('Signed out.');});
+    $('backBtn').addEventListener('click',()=>{$('appFrame').classList.remove('chat-open');});$('detailsBtn')?.addEventListener('click',loadDetails);$('signOutBtn').addEventListener('click',async()=>{if(state.channel){await db.removeChannel(state.channel);state.channel=null;}if(state.mediaRecorder?.state==='recording')state.mediaRecorder.stop();if(state.notificationChannel){await db.removeChannel(state.notificationChannel);state.notificationChannel=null;}if(state.callInboxChannel){await db.removeChannel(state.callInboxChannel);state.callInboxChannel=null;}if(state.callChannel){await db.removeChannel(state.callChannel);state.callChannel=null;}if(state.call)await endCall(false);if(state.presenceChannel){await db.removeChannel(state.presenceChannel);state.presenceChannel=null;}state.online.clear();await db.auth.signOut();state.passwordGateOpen=false;state.active=null;state.user=null;state.profile=null;state.groups=[];state.dms=[];$('appFrame').classList.remove('chat-open');$('appScreen').classList.add('hidden');$('authScreen').classList.remove('hidden');setAuthMode('login');showToast('Signed out.');});
 
     let deferredInstallPrompt=null;
     window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstallPrompt=event;$('installAppBtn').classList.remove('hidden');});
@@ -979,6 +979,17 @@
       state.call=null;state.callIceQueue=[];
       try{call.pc?.close();}catch{}call.stream?.getTracks().forEach(track=>track.stop());
       $('modalRoot').innerHTML='';
+    }
+
+    async function setupGlobalCallInbox(){
+      if(!state.user||state.callInboxChannel)return;
+      state.callInboxChannel=db.channel('chatspace-call-inbox-'+state.user.id)
+        .on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_call_signals',filter:'to_user=eq.'+state.user.id},async({new:signal})=>{
+          if(!signal||signal.event!=='offer'||state.active?.id===signal.conversation_id)return;
+          const conversation=state.dms.find(item=>item.id===signal.conversation_id);
+          if(conversation)await openConversation({kind:'dm',...conversation});
+          else showToast('Incoming call: open the private conversation to answer.');
+        }).subscribe();
     }
     async function setupGlobalPresence(){
       if(!state.user||state.presenceChannel)return;
