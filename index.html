@@ -170,7 +170,20 @@
     .account-manager-row .btn{padding:8px 10px}
     .account-manager-empty{text-align:center;padding:28px 12px;color:var(--muted);font-size:12px}
     @media(max-width:540px){.account-manager-row{gap:8px;padding:9px}.account-manager-row .avatar{width:36px;height:36px}.account-manager-role{display:none}.account-manager-row .btn{padding:7px 8px;font-size:10px}}
-.divider{width:100%}@media(max-width:760px){#notifyBtn{font-size:0!important;width:36px;padding:8px!important}}\n</style>
+.divider{width:100%}@media(max-width:760px){#notifyBtn{font-size:0!important;width:36px;padding:8px!important}}\n
+/* WhatsApp-inspired dark workspace polish */
+:root{color-scheme:dark;--page:#0b141a;--shell:#111b21;--side:#111b21;--line:#26343b;--text:#e9edef;--muted:#86969d;--subtle:#202c33;--green:#00a884;--green2:#00a884;--mint:#123b32;--out:#005c4b;--in:#202c33;--shadow:0 22px 70px rgba(0,0,0,.38)}
+[data-theme="dark"]{--page:#0b141a;--shell:#111b21;--side:#111b21;--line:#26343b;--text:#e9edef;--muted:#86969d;--subtle:#202c33;--green:#00a884;--green2:#00a884;--mint:#123b32;--out:#005c4b;--in:#202c33;--shadow:0 22px 70px rgba(0,0,0,.38)}
+#appScreen{padding:0}.app-frame{width:100%;height:100vh;min-height:560px;border:0;border-radius:0;box-shadow:none;background:var(--shell)}
+.topbar{height:64px;background:#202c33;border-bottom-color:#2a3942;padding:0 18px}.topbar .brand-mark{border-radius:50%;width:36px;height:36px}.workspace-tag{background:#173c35;color:#5ed9b6}
+.app-body{grid-template-columns:clamp(290px,28vw,390px) minmax(0,1fr) 280px}.sidebar{background:#111b21}.sidebar-head{padding:17px 16px 12px}.conversation-list{padding:2px 8px 12px}.conversation-item{border-radius:12px;padding:11px 10px;margin:1px 0;border-bottom:1px solid rgba(134,150,157,.10)}.conversation-item.active{background:#2a3942;border-color:transparent}.conversation-item:hover{background:#202c33}
+.avatar{border-radius:50%;background:linear-gradient(145deg,#2d7868,#164d43);color:#d5fff1}.conversation-item .avatar{width:46px;height:46px;border-radius:50%}.chat-main{background:#0b141a}.chat-header{background:#202c33;border-bottom-color:#2a3942;height:66px}.chat-person .avatar{border-radius:50%}
+.messages{background-color:#0b141a;background-image:radial-gradient(rgba(255,255,255,.025) .7px,transparent .7px);background-size:18px 18px}.bubble{background:#202c33;border:0;border-radius:8px 8px 8px 0;box-shadow:0 1px 1px rgba(0,0,0,.14);padding:8px 10px}.mine .bubble{background:#005c4b;border:0;border-radius:8px 8px 0 8px}.message-meta{color:#9fb0b7}.message-footer{color:#a8b8bd}.read-check{color:#53bdeb}
+.composer-wrap{background:#202c33;border-top-color:#2a3942;padding:10px 14px 13px}.composer{background:#2a3942;border:0;border-radius:24px;padding:5px 8px}.composer textarea{color:#e9edef}.tool-btn{border-radius:50%}.send-btn{border-radius:50%;background:#00a884;width:42px;height:42px}
+.right-panel{background:#111b21;border-left-color:#26343b}.details-card{background:#202c33;border-color:#2a3942}.auth-wrap{background:#111b21;border-color:#26343b}.auth-card{background:#111b21}.field input,.field textarea,.search-input{background:#202c33;border-color:#2a3942}.filter-tabs button.active{background:#123b32;color:#53d9b3}.typing-line{color:#53d9b3}
+.online-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#00a884;border:2px solid #111b21;margin-left:4px;vertical-align:middle}.conversation-item .avatar-wrap{position:relative;flex:none}.conversation-item .avatar-wrap .online-dot{position:absolute;right:0;bottom:0;width:12px;height:12px;border:2px solid #111b21}
+@media(max-width:1150px){.app-body{grid-template-columns:310px minmax(0,1fr)}}@media(max-width:760px){#appScreen{padding:0}.app-frame{height:100dvh}.topbar{height:57px}.app-body{grid-template-columns:1fr}.chat-header{height:62px}.composer-wrap{padding-bottom:calc(8px + env(safe-area-inset-bottom))}}
+</style>
 </head>
 <body>
   <section id="authScreen">
@@ -268,7 +281,7 @@
     });
     const $ = id => document.getElementById(id);
     const state = {
-      user:null, profile:null, groups:[], members:[], dms:[], active:null, messages:[], reactions:[], messageSearch:'', passwordGateOpen:false, notificationChannel:null,
+      user:null, profile:null, groups:[], members:[], dms:[], active:null, messages:[], reactions:[], messageSearch:'', passwordGateOpen:false, notificationChannel:null, presenceChannel:null,
       channel:null, filter:'all', peerReadAt:null, replyTo:null, typingTimer:null, toastTimer:null,
       signedUrls:new Map(), mediaRecorder:null, mediaChunks:[], online:new Set(), groupMembers:[]
     };
@@ -467,7 +480,7 @@
         await db.auth.signOut();state.user=null;$('authScreen').classList.remove('hidden');$('appScreen').classList.add('hidden');
         setAuthStatus(gateProfile?.approval_status==='rejected'?'Your access request was not approved. Contact the group owner.':'Your account is waiting for owner approval.','error');return;
       }
-      $('authScreen').classList.add('hidden');$('appScreen').classList.remove('hidden');await loadWorkspace();if(state.profile?.must_change_password)openRequiredPasswordChangeModal();setupGlobalNotifications();
+      $('authScreen').classList.add('hidden');$('appScreen').classList.remove('hidden');await loadWorkspace();if(state.profile?.must_change_password)openRequiredPasswordChangeModal();setupGlobalPresence();setupGlobalNotifications();
     }
 
     async function loadWorkspace(){
@@ -505,7 +518,7 @@
       items=items.filter(x=>x.title.toLowerCase().includes(query)||x.subtitle.toLowerCase().includes(query)).sort((a,b)=>new Date(b.date)-new Date(a.date));
       if(!items.length){$('conversationList').innerHTML=`<div class="empty-state" style="padding:30px 18px"><div class="empty-symbol" style="width:56px;height:56px;font-size:23px;border-radius:19px">⌕</div><h2 style="font-size:15px">Nothing here yet</h2><p>${state.filter==='group'?'Join or create a group.':state.filter==='direct'?'Start a private chat with someone in your group.':'Your conversations will appear here.'}</p></div>`;return;}
       const direct=items.filter(i=>i.kind==='dm'),groups=items.filter(i=>i.kind==='group');
-      const render=(item)=>{const isActive=state.active?.id===item.id&&state.active?.kind===item.kind;const name=item.title;const hasUnread=item.kind==='dm'&&item.raw.lastMessage&&item.raw.lastMessage.sender_id!==state.user.id&&(!item.raw.lastReadAt||new Date(item.raw.lastMessage.created_at)>new Date(item.raw.lastReadAt));const symbol=item.kind==='group'?'✦':initials(name);const photo=item.kind==='dm'?item.raw.peer.avatar_url:null;const avatar=photo?`<div class="avatar"><img src="${escapeHTML(photo)}" alt=""></div>`:`<div class="avatar">${escapeHTML(symbol)}</div>`;return `<button class="conversation-item ${isActive?'active':''}" data-kind="${item.kind}" data-id="${item.id}">${avatar}<span class="conv-main"><span class="conv-top"><strong>${escapeHTML(name)}</strong><time>${item.raw.lastMessage?.created_at?timeLabel(item.raw.lastMessage.created_at):item.kind==='group'?'Group':''}</time></span><span class="conv-bottom"><span>${escapeHTML(item.subtitle)}</span>${hasUnread?'<span class="unread">NEW</span>':''}</span></span></button>`;};
+      const render=(item)=>{const isActive=state.active?.id===item.id&&state.active?.kind===item.kind;const name=item.title;const hasUnread=item.kind==='dm'&&item.raw.lastMessage&&item.raw.lastMessage.sender_id!==state.user.id&&(!item.raw.lastReadAt||new Date(item.raw.lastMessage.created_at)>new Date(item.raw.lastReadAt));const symbol=item.kind==='group'?'✦':initials(name);const photo=item.kind==='dm'?item.raw.peer.avatar_url:null;const avatar=`<span class="avatar-wrap">${photo?`<span class="avatar"><img src="${escapeHTML(photo)}" alt=""></span>`:`<span class="avatar">${escapeHTML(symbol)}</span>`}${item.kind==='dm'&&state.online.has(item.raw.peerId)?'<i class="online-dot"></i>':''}</span>`;return `<button class="conversation-item ${isActive?'active':''}" data-kind="${item.kind}" data-id="${item.id}">${avatar}<span class="conv-main"><span class="conv-top"><strong>${escapeHTML(name)}</strong><time>${item.raw.lastMessage?.created_at?timeLabel(item.raw.lastMessage.created_at):item.kind==='group'?'Group':''}</time></span><span class="conv-bottom"><span>${escapeHTML(item.subtitle)}</span>${hasUnread?'<span class="unread">NEW</span>':''}</span></span></button>`;};
       $('conversationList').innerHTML=(direct.length?`<div class="list-label">Private chats</div>${direct.map(render).join('')}`:'')+(groups.length?`<div class="list-label">Your groups</div>${groups.map(render).join('')}`:'');
       $('conversationList').querySelectorAll('[data-id]').forEach(btn=>btn.addEventListener('click',()=>{const kind=btn.dataset.kind,item=kind==='group'?state.groups.find(x=>x.id===btn.dataset.id):state.dms.find(x=>x.id===btn.dataset.id);if(item)openConversation({kind,...item});}));
     }
@@ -538,7 +551,7 @@
         .on('postgres_changes',{event:'*',schema:'public',table:item.kind==='group'?'group_message_reactions':'direct_message_reactions'},()=>item.kind==='group'?loadGroupReactions():loadDirectReactions())
         .on('broadcast',{event:'typing'},({payload})=>{if(payload?.user_id!==state.user.id){$('typingLine').textContent=(payload?.name||'Someone')+' is typing…';clearTimeout(state.typingTimer);state.typingTimer=setTimeout(()=>$('typingLine').textContent='',2200);}})
         .on('postgres_changes',{event:'UPDATE',schema:'public',table:'direct_conversation_members',filter:'conversation_id=eq.'+item.id},()=>{if(item.kind==='dm')refreshPeerReadState();})
-        .on('presence',{event:'sync'},()=>{const p=state.channel.presenceState();state.online=new Set(Object.values(p).flat().map(x=>x.user_id).filter(Boolean));if(item.kind==='dm')$('headerSubtitle').textContent=state.online.has(item.peerId)?'● Online':'Private conversation';})
+        .on('presence',{event:'sync'},()=>{if(item.kind==='dm')$('headerSubtitle').textContent=state.online.has(item.peerId)?'● Online':'Private conversation';})
         .subscribe(async status=>{if(status==='SUBSCRIBED'){await state.channel.track({user_id:state.user.id,name:state.profile.display_name,online_at:new Date().toISOString()});}if(status==='CHANNEL_ERROR')showToast('Live updates disconnected. Check your connection.',true);});
       if(item.kind==='group')await loadDetails();else await markDirectRead();
     }
@@ -621,13 +634,19 @@
 }
 
     $('refreshBtn').addEventListener('click',async()=>{await loadWorkspace();showToast('ChatSpace refreshed.');});$('themeBtn').addEventListener('click',()=>{const dark=document.documentElement.dataset.theme!=='dark';document.documentElement.dataset.theme=dark?'dark':'light';localStorage.setItem('chatspace-theme',dark?'dark':'light');$('themeBtn').textContent=dark?'☀':'☾';});const savedTheme=localStorage.getItem('chatspace-theme')||'dark';document.documentElement.dataset.theme=savedTheme;$('themeBtn').textContent=savedTheme==='dark'?'☀':'☾';
-    $('backBtn').addEventListener('click',()=>{$('appFrame').classList.remove('chat-open');});$('detailsBtn')?.addEventListener('click',loadDetails);$('signOutBtn').addEventListener('click',async()=>{if(state.channel){await db.removeChannel(state.channel);state.channel=null;}if(state.mediaRecorder?.state==='recording')state.mediaRecorder.stop();if(state.notificationChannel){await db.removeChannel(state.notificationChannel);state.notificationChannel=null;}await db.auth.signOut();state.passwordGateOpen=false;state.active=null;state.user=null;state.profile=null;state.groups=[];state.dms=[];$('appFrame').classList.remove('chat-open');$('appScreen').classList.add('hidden');$('authScreen').classList.remove('hidden');setAuthMode('login');showToast('Signed out.');});
+    $('backBtn').addEventListener('click',()=>{$('appFrame').classList.remove('chat-open');});$('detailsBtn')?.addEventListener('click',loadDetails);$('signOutBtn').addEventListener('click',async()=>{if(state.channel){await db.removeChannel(state.channel);state.channel=null;}if(state.mediaRecorder?.state==='recording')state.mediaRecorder.stop();if(state.notificationChannel){await db.removeChannel(state.notificationChannel);state.notificationChannel=null;}if(state.presenceChannel){await db.removeChannel(state.presenceChannel);state.presenceChannel=null;}state.online.clear();await db.auth.signOut();state.passwordGateOpen=false;state.active=null;state.user=null;state.profile=null;state.groups=[];state.dms=[];$('appFrame').classList.remove('chat-open');$('appScreen').classList.add('hidden');$('authScreen').classList.remove('hidden');setAuthMode('login');showToast('Signed out.');});
 
     let deferredInstallPrompt=null;
     window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstallPrompt=event;$('installAppBtn').classList.remove('hidden');});
     $('installAppBtn').addEventListener('click',async()=>{if(!deferredInstallPrompt){showToast('Use Chrome menu → Install ChatSpace to install the app.');return;}deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;$('installAppBtn').classList.add('hidden');});
     if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone)$('installAppBtn').classList.add('hidden');
     $('notifyBtn').addEventListener('click',async()=>{if(!('Notification' in window)){showToast('This browser does not support notifications.',true);return;}const permission=await Notification.requestPermission();if(permission==='granted'){$('notifyBtn').textContent='♧ Notifications on';showToast('Notifications enabled while ChatSpace is running.');}else showToast('Notification permission was not granted.',true);});
+    async function setupGlobalPresence(){
+      if(!state.user||state.presenceChannel)return;
+      state.presenceChannel=db.channel('chatspace-presence',{config:{presence:{key:state.user.id}}})
+        .on('presence',{event:'sync'},()=>{const presence=state.presenceChannel?.presenceState()||{};state.online=new Set(Object.values(presence).flat().map(x=>x.user_id).filter(Boolean));renderSidebar();if(state.active?.kind==='dm')$('headerSubtitle').textContent=state.online.has(state.active.peerId)?'● Online':'Private conversation';})
+        .subscribe(async status=>{if(status==='SUBSCRIBED')await state.presenceChannel.track({user_id:state.user.id,name:state.profile?.display_name||'Member',online_at:new Date().toISOString()});});
+    }
     async function setupGlobalNotifications(){if(!state.user||state.notificationChannel||!('Notification' in window))return;state.notificationChannel=db.channel('chatspace-notifications-'+state.user.id)
       .on('postgres_changes',{event:'INSERT',schema:'public',table:'direct_messages'},async payload=>{const m=payload.new;if(!m||m.sender_id===state.user.id||(state.active?.kind==='dm'&&state.active.id===m.conversation_id))return;const {data:mine}=await db.from('direct_conversation_members').select('conversation_id').eq('user_id',state.user.id).eq('conversation_id',m.conversation_id).maybeSingle();if(mine)notifyChat('New private message',String(m.body||'Sent an attachment').slice(0,120));})
       .on('postgres_changes',{event:'INSERT',schema:'public',table:'group_messages'},async payload=>{const m=payload.new;if(!m||m.sender_id===state.user.id||(state.active?.kind==='group'&&state.active.id===m.group_id))return;const {data:membership}=await db.from('group_members').select('group_id').eq('user_id',state.user.id).eq('group_id',m.group_id).maybeSingle();if(!membership)return;const {data:group}=await db.from('chat_groups').select('name').eq('id',m.group_id).maybeSingle();notifyChat(group?.name||'New group message',String(m.body||'Sent an attachment').slice(0,120));}).subscribe();}
