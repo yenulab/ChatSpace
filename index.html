@@ -276,11 +276,11 @@
 #appFrame.owner-mode .right-panel{display:none}
 .poll-card{margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--shell);min-width:min(290px,65vw)}.poll-card>strong{display:block;font-size:13px;margin-bottom:10px}.poll-options{display:grid;gap:7px}.poll-option{position:relative;overflow:hidden;display:flex;justify-content:space-between;gap:10px;width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--page);color:var(--text);text-align:left;font-size:11px;cursor:pointer}.poll-option.selected{border-color:var(--green)}.poll-option i{position:absolute;left:0;bottom:0;height:3px;background:var(--green);opacity:.65}.poll-card small{display:block;margin-top:9px;color:var(--muted);font-size:10px}.composer-tools{display:flex;align-items:center;gap:2px}.poll-option-input{width:100%}
 /* Floating quick-add menu */
-.quick-add-fab{position:fixed;left:26px;bottom:26px;z-index:80;width:58px;height:58px;border:0;border-radius:50%;background:linear-gradient(145deg,#19b88b,#087c68);color:#fff;font-size:31px;line-height:1;box-shadow:0 12px 32px rgba(0,0,0,.32);cursor:pointer;display:grid;place-items:center;transition:transform .18s,box-shadow .18s}
+.quick-add-fab{position:fixed;left:26px;bottom:52px;z-index:80;width:58px;height:58px;border:0;border-radius:50%;background:linear-gradient(145deg,#19b88b,#087c68);color:#fff;font-size:31px;line-height:1;box-shadow:0 12px 32px rgba(0,0,0,.32);cursor:pointer;display:grid;place-items:center;transition:transform .18s,box-shadow .18s}
 .quick-add-fab:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(0,0,0,.38)}
 .quick-add-menu{max-width:410px}
 .quick-add-menu .people-action{margin-top:10px}
-@media(max-width:760px){.quick-add-fab{left:17px;bottom:18px;width:54px;height:54px}}
+@media(max-width:760px){.quick-add-fab{left:17px;bottom:40px;width:54px;height:54px}}
 /* Admins keep the same everyday tools as members. Only the extra
    admin controls are added; don't hide People, contact actions,
    group creation, notifications, or conversation filters. */
@@ -293,6 +293,26 @@
   #appFrame.owner-mode .app-body{grid-template-columns:1fr}
   .people-action{padding:12px}
 }
+
+/* WhatsApp-familiar navigation and controls */
+.updates-nav{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:8px 14px;border-radius:12px;font-weight:800}
+.updates-nav svg,.updates-back svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.updates-nav.active{background:#00a884;color:#062b23;border-color:#00a884}
+.updates-heading{align-items:flex-start}
+.updates-title-wrap{min-width:0}
+.updates-back{display:inline-flex;align-items:center;gap:7px;margin:0 0 20px;border-radius:10px;background:var(--shell);color:var(--text);font-size:12px}
+.updates-back:hover{background:var(--mint);color:var(--green)}
+.quick-add-fab{bottom:52px;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.quick-add-fab:focus-visible,.updates-nav:focus-visible,.updates-back:focus-visible{outline:3px solid #53d9b3;outline-offset:3px}
+@media(max-width:760px){
+ .updates-heading{display:block}
+ .updates-heading>.btn{margin-top:16px}
+ .updates-back{margin-bottom:16px}
+ .quick-add-fab{bottom:40px}
+ .topbar-right{gap:6px}
+ .updates-nav{padding:8px 10px;min-height:38px}
+}
+
 </style>
 </head>
 <body>
@@ -331,7 +351,7 @@
       <header class="topbar">
         <div class="topbar-left"><div class="brand"><span class="brand-mark">✦</span><span>ChatSpace</span></div><span class="workspace-tag" id="workspaceModeLabel">YOUR PRIVATE CIRCLE</span></div>
         <div class="topbar-right">
-          <button class="btn hidden" id="installAppBtn" type="button">⇩ Install app</button><button class="btn updates-nav" id="updatesNavBtn" type="button">◉ Status</button><button class="btn" id="notifyBtn" type="button">♧ Notifications</button>
+          <button class="btn hidden" id="installAppBtn" type="button">⇩ Install app</button><button class="btn updates-nav" id="updatesNavBtn" type="button" aria-label="Open Status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 9 9 0 0 0-9-9Z"/><path d="M12 7v5l3 2"/></svg><span>Status</span></button><button class="btn" id="notifyBtn" type="button">♧ Notifications</button>
           <button class="btn hidden" id="newChatBtn" type="button">Contacts</button><button class="btn hidden" id="myContactCodeBtn" type="button">My code</button><button class="btn hidden" id="addContactBtn" type="button">Add contact</button><button class="btn hidden" id="adminRecommendationsBtn" type="button">Recommendations</button><button class="btn hidden" id="adminCreateBtn" type="button">＋ Add users</button><button class="btn hidden" id="adminManageBtn" type="button">♙ Manage users</button>
           <button class="icon-btn" id="themeBtn" title="Switch theme" type="button">☾</button>
           <button class="icon-btn" id="profileBtn" title="Profile settings" type="button"><span id="topAvatarText">Y</span></button>
@@ -375,7 +395,7 @@
         </main>
         <aside class="right-panel" id="rightPanel"><div class="right-heading">CHAT DETAILS</div><div class="details-card"><div class="avatar">✦</div><h3>Welcome to ChatSpace</h3><p>Choose a conversation to see its details and members.</p></div></aside>
         <section class="updates-view hidden" id="updatesView">
-          <div class="updates-heading"><div><div class="eyebrow">YOUR CIRCLE, RIGHT NOW</div><h1>Updates</h1><p>Share a photo, video or text update with people in your groups. Updates disappear after 24 hours.</p></div><button class="btn" id="refreshStatusesBtn" type="button">↻ Refresh</button></div>
+          <div class="updates-heading"><div class="updates-title-wrap"><button class="btn updates-back" id="backToChatsBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/><path d="M9 12h11"/></svg><span>Back to chats</span></button><div class="eyebrow">YOUR CIRCLE, RIGHT NOW</div><h1>Updates</h1><p>Share a photo, video or text update with people in your groups. Updates disappear after 24 hours.</p></div><button class="btn" id="refreshStatusesBtn" type="button">↻ Refresh</button></div>
           <div class="status-composer">
             <div class="status-compose-top"><div class="avatar" id="statusComposerAvatar">Y</div><div><strong>Post a status</strong><small>Only people who share one of your groups can see it.</small></div></div>
             <textarea id="statusComposerInput" maxlength="500" rows="3" placeholder="What's happening?"></textarea><div class="field"><label for="statusMediaFile">PHOTO OR VIDEO (OPTIONAL)</label><input id="statusMediaFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"><small class="muted">One photo or video · up to 20 MB.</small></div>
@@ -611,6 +631,8 @@
       state.page='chats';
       $('updatesView').classList.add('hidden');
       $('updatesNavBtn').classList.remove('active');
+      $('updatesNavBtn').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H7l-3 3V5Z"/><path d="M8 9h8M8 13h5"/></svg><span>Status</span>';
+      $('updatesNavBtn').setAttribute('aria-label','Open Status');
       $('sidebar').classList.remove('hidden');
       $('chatMain').classList.remove('hidden');
       $('rightPanel').classList.remove('hidden');
@@ -622,6 +644,8 @@
       $('rightPanel').classList.add('hidden');
       $('updatesView').classList.remove('hidden');
       $('updatesNavBtn').classList.add('active');
+      $('updatesNavBtn').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/><path d="M9 12h11"/></svg><span>Chats</span>';
+      $('updatesNavBtn').setAttribute('aria-label','Back to Chats');
       $('appFrame').classList.remove('chat-open');
       $('statusComposerAvatar').innerHTML=state.profile?.avatar_url?'<img src="'+escapeHTML(state.profile.avatar_url)+'" alt="">':escapeHTML(initials(state.profile?.display_name||'You'));
       $('statusComposerMessage').textContent='';
@@ -679,7 +703,8 @@
       if(error){showToast('Could not delete status: '+error.message,true);return;}
       state.statuses=state.statuses.filter(s=>s.id!==id);renderUpdates();showToast('Status deleted.');
     }
-    $('updatesNavBtn').addEventListener('click',openUpdates);
+    $('updatesNavBtn').addEventListener('click',()=>{if(state.page==='updates')showChats();else openUpdates();});
+    $('backToChatsBtn').addEventListener('click',showChats);
     $('refreshStatusesBtn').addEventListener('click',loadStatuses);
     $('publishStatusBtn').addEventListener('click',publishStatus);
     $('statusComposerInput').addEventListener('input',()=>{$('statusCharCount').textContent=$('statusComposerInput').value.length+' / 500';});
