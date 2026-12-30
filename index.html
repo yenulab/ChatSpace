@@ -965,9 +965,10 @@
         if(state.active?.id!==signal.conversation_id)return;
         const name=state.active.peer?.display_name||'Your contact';
         if(window.confirm(name+' is calling. Accept the '+(signal.payload?.kind==='video'?'video':'voice')+' call?'))await acceptIncomingCall(signal);
-        else await db.from('chat_call_signals').insert({conversation_id:signal.conversation_id,call_id:signal.call_id,from_user:state.user.id,to_user:signal.from_user,event:'reject',payload:null});
+        else {await db.from('chat_call_signals').insert({conversation_id:signal.conversation_id,call_id:signal.call_id,from_user:state.user.id,to_user:signal.from_user,event:'reject',payload:null});await db.from('chat_call_signals').delete().eq('id',signal.id);}
         return;
       }
+      if(!state.call&&['end','cancel','reject','busy'].includes(signal.event)){await db.from('chat_call_signals').delete().eq('call_id',signal.call_id);return;}
       if(!state.call||signal.call_id!==state.call.id)return;
       if(signal.event==='answer'&&state.call.initiator){await state.call.pc.setRemoteDescription(new RTCSessionDescription(signal.payload));state.call.remoteDescription=true;state.callIceQueue=[];await applyCallIceRows(signal.call_id,state.call.pc);}
       else if(signal.event==='ice'){if(state.call.remoteDescription)await state.call.pc.addIceCandidate(new RTCIceCandidate(signal.payload));else state.callIceQueue.push(signal.payload);}
