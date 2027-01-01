@@ -36,6 +36,10 @@ Deno.serve(async (req: Request) => {
     const { data: authData, error: authError } = await admin.auth.getUser(token);
     if (authError || !authData.user) return json({ error: "Invalid session" }, 401);
     const senderId = authData.user.id;
+    const { data: senderProfile, error: senderProfileError } = await admin
+      .from('profiles').select('display_name,approval_status').eq('id', senderId).maybeSingle();
+    if (senderProfileError) throw senderProfileError;
+    if (!senderProfile || senderProfile.approval_status !== 'approved') return json({ error: 'Account is not approved' }, 403);
 
     const body = await req.json();
     const kind = body?.kind;
@@ -65,8 +69,7 @@ Deno.serve(async (req: Request) => {
         .neq("user_id", senderId);
       if (membersError) throw membersError;
       recipientIds = (members || []).map((row: any) => row.user_id);
-      const { data: sender } = await admin.from("profiles").select("display_name").eq("id", senderId).maybeSingle();
-      title = sender?.display_name ? `New message from ${sender.display_name}` : "New private message";
+      title = senderProfile.display_name ? `New message from ${senderProfile.display_name}` : "New private message";
     } else {
       const { data, error } = await admin
         .from("group_messages")
