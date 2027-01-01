@@ -1,4 +1,4 @@
-const CACHE_NAME = 'chatspace-shell-v8';
+const CACHE_NAME = 'chatspace-shell-v9';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', event => {
@@ -21,13 +21,33 @@ self.addEventListener('fetch', event => {
   }).catch(async () => (await caches.match(request)) || caches.match('./index.html')));
 });
 
+self.addEventListener('push', event => {
+  let payload = {};
+  try { payload = event.data ? event.data.json() : {}; }
+  catch (_) { payload = { body: event.data?.text() || 'Open ChatSpace to see what is new.' }; }
+  const title = payload.title || 'ChatSpace';
+  const options = {
+    body: payload.body || 'You have a new message.',
+    icon: './icon.svg',
+    badge: './icon.svg',
+    tag: payload.tag || 'chatspace-message',
+    data: { url: payload.url || './' },
+    renotify: false
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
 self.addEventListener('notificationclick', event => {
   event.notification.close();
+  const target = new URL(event.notification.data?.url || './', self.registration.scope).href;
   event.waitUntil((async () => {
-    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const windows = await clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const client of windows) {
-      if ('focus' in client) return client.focus();
+      if (client.url.startsWith(self.registration.scope) && 'focus' in client) {
+        await client.focus();
+        return;
+      }
     }
-    if (self.clients.openWindow) return self.clients.openWindow('./');
+    if (clients.openWindow) await clients.openWindow(target);
   })());
 });

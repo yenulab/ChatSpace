@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ChatSpace VAPID key generator</title>
+<style>
+body{font:16px system-ui;max-width:850px;margin:40px auto;padding:0 18px;color:#172522}
+button{padding:12px 18px;border:0;border-radius:10px;background:#08765f;color:white;font-weight:700;cursor:pointer}
+textarea{width:100%;min-height:90px;margin:8px 0 18px;padding:12px;border:1px solid #ccd8d3;border-radius:10px;font:13px monospace;box-sizing:border-box}
+.note{background:#fff6df;padding:14px;border-radius:10px;line-height:1.5}
+</style></head>
+<body>
+<h1>ChatSpace push key generator</h1>
+<p>Generate a VAPID key pair for browser push notifications. This page generates keys locally in your browser; it does not upload them.</p>
+<button id="generate">Generate keys</button>
+<h2>Public key (safe to add to ChatSpace)</h2><textarea id="public" readonly></textarea>
+<h2>Private key JSON (SECRET — only put this in Supabase Edge Function Secrets)</h2><textarea id="private" readonly></textarea>
+<div class="note"><strong>Important:</strong> Never publish the private key, commit it to GitHub, or send it in chat. Save it directly in Supabase as the secret <code>VAPID_KEYS_JSON</code>. The public key can be shared with the ChatSpace maintainer.</div>
+<script>
+const b64url = bytes => {
+  let binary = ""; for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+};
+document.getElementById("generate").addEventListener("click", async () => {
+  const pair = await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"}, true, ["sign","verify"]);
+  const privateKey = await crypto.subtle.exportKey("jwk", pair.privateKey);
+  const publicKey = await crypto.subtle.exportKey("jwk", pair.publicKey);
+  const rawPublic = await crypto.subtle.exportKey("raw", pair.publicKey);
+  document.getElementById("public").value = b64url(new Uint8Array(rawPublic));
+  document.getElementById("private").value = JSON.stringify({publicKey,privateKey});
+});
+</script></body></html>
