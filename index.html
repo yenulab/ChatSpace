@@ -1076,8 +1076,9 @@ function autoResize(input){input.style.height='auto';input.style.height=Math.min
           const row=kind==='group'
             ?{group_id:id,sender_id:state.user.id,body:m.body||attachmentName||'Forwarded attachment',message_type:messageType,attachment_path:attachmentPath,attachment_name:attachmentName}
             :{conversation_id:id,sender_id:state.user.id,body:m.body||attachmentName||'Forwarded attachment',message_type:messageType,attachment_path:attachmentPath,attachment_name:attachmentName};
-          const {error}=await db.from(kind==='group'?'group_messages':'direct_messages').insert(row);
+          const {data:sentMessage,error}=await db.from(kind==='group'?'group_messages':'direct_messages').insert(row).select('id').single();
           if(error){if(attachmentPath)await db.storage.from('chat-media').remove([attachmentPath]);throw error;}
+          if(sentMessage?.id)notifyPushRecipients(kind,sentMessage.id);
           closeModal();showToast('Message forwarded.');
         }catch(error){showToast(error.message||'Could not forward this message.',true);btn.disabled=false;btn.textContent='Try again';}
       });
